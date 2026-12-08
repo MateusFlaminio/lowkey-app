@@ -5,13 +5,15 @@ const { password, users, packs } = require('./seed-data.json')
 async function seed() {
 	await db.collection('users').createIndex({ username: 1 }, { unique: true }, undefined)
 	await db.collection('texts').createIndex({ packId: 1 })
+	await db.collection('sessions').createIndex({ tokenHash: 1 })
+	await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 }, undefined)
 
 	const userIds = {}
-	
+
 	for (const username of users) {
 		userIds[username] = await findOrInsert(
-			'users', 
-			{ username }, 
+			'users',
+			{ username },
 			{ ...hashPassword(password), friends: [] }
 		)
 	}
@@ -20,8 +22,8 @@ async function seed() {
 
 	for (const { owner, name, language, isPublic = true, forkOf, texts } of packs) {
 		const packId = await findOrInsert(
-			'packs', 
-			{ ownerId: userIds[owner], name }, 
+			'packs',
+			{ ownerId: userIds[owner], name },
 			{ language, isPublic, forkOf: packIds[forkOf] ?? null }
 		)
 		packIds[name] = packId
@@ -29,8 +31,8 @@ async function seed() {
 		for (const content of texts) {
 			const wordCount = content.split(/\s+/).length
 			await findOrInsert(
-				'texts', 
-				{ packId, content }, 
+				'texts',
+				{ packId, content },
 				{ language, wordCount }
 			)
 		}
@@ -45,7 +47,7 @@ async function findOrInsert(collection, filter, data) {
 		{ $setOnInsert: data },
 		{ upsert: true, returnDocument: 'after' }
 	)
-	
+
 	return document._id
 }
 

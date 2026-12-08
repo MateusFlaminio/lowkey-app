@@ -50,6 +50,7 @@ Guilherme Gonçalves:
 
 Mateus Flamínio:
 - Database seed script
+- Accounts and login endpoints
 <!-- TODO: add entry for each task done -->
 
 
