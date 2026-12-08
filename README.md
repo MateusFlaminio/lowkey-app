@@ -32,9 +32,12 @@ mongod --port 6000 --dbpath ./data
 cd server
 cp .env.example .env # edit the .env file if needed
 pnpm install         # only needed the first time
+pnpm seed            # adds the demo data, creates db and collections if they don't exist
 
 pnpm start
 ```
+
+The seed script creates the users `demo` and `ana` (password `lowkey123` for both), with English and Portuguese text packs.
 
 ## API
 
@@ -46,8 +49,9 @@ Guilherme Gonçalves:
 <!-- TODO: add entry for each task done -->
 
 Mateus Flamínio:
+- Database seed script
 <!-- TODO: add entry for each task done -->
 
 
 ## Use of generative AI
-<!-- TODO: documentation for the use of generative AI in the project -->
+AI tools were used to help with the development of this project (Claude Code and GitHub Copilot). Usage of AI tools was limited to generating code snippets, seeding data, planning, and suggestions, which were then reviewed and adapted by the developers. The authors of this project take full responsibility for the generated content.
