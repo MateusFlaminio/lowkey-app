@@ -17,6 +17,19 @@ pnpm install   # only needed the first time
 pnpm start
 ```
 
+By default, the app connects to a server at `http://localhost:3000`. Set the `SERVER_URL` environment variable to use another server.
+
+```bash
+# macOS and Linux
+SERVER_URL=http://localhost:3000 pnpm start
+
+# Windows (PowerShell)
+$env:SERVER_URL="http://localhost:3000"; pnpm start
+
+# Windows (Command Prompt)
+set SERVER_URL=http://localhost:3000&& pnpm start
+```
+
 ## Running MongoDB and the server locally
 
 1. Start MongoDB:
@@ -51,6 +64,7 @@ Guilherme Gonçalves:
 Mateus Flamínio:
 - Database seed script
 - Accounts and login endpoints
+- API calls through the Electron main process
 <!-- TODO: add entry for each task done -->
 
 
