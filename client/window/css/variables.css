@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Special+Elite&display=swap');
+
+:root {
+	--color-paper: #F3ECDD;
+	--color-sheet: #FBF7EE;
+	--color-desk: #E7DCC6;
+	--color-ink: #1E1A15;
+	--color-ink-soft: #5A5044;
+	--color-ink-faint: #A69A86;
+	--color-rule: #D8CBB2;
+	--color-red: #B3261E;
+	--color-brass: #C08A2E;
+	--color-green: #2F6B3B;
+	--color-blue: #2B4A9B;
+	--color-red-soft: #E8A39D;
+	--color-machine: #2A2520;
+	--color-machine-key: #221E1A;
+	--color-chrome: #D3CABA;
+	--color-highlight: #F6DD7A;
+
+	--font-serif: 'Playfair Display', serif;
+	--font-mono: 'Courier Prime', monospace;
+	--font-typewriter: 'Special Elite', system-ui;
+}

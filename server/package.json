@@ -4,7 +4,6 @@
   "description": "LowKey server",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node --env-file-if-exists=.env server.js",
     "seed": "node --env-file-if-exists=.env seed.js"
   },

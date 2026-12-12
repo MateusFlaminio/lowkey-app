@@ -1,10 +1,21 @@
-const { app, ipcMain, BrowserWindow } = require('electron')
+const { app, ipcMain, net, protocol, BrowserWindow } = require('electron')
 const path = require('path')
+const { pathToFileURL } = require('url')
 
 const SERVER_URL = process.env.SERVER_URL || 'http://localhost:3000'
 
+protocol.registerSchemesAsPrivileged([{
+	scheme: 'app',
+	privileges: {
+		standard: true,
+		secure: true,
+		supportFetchAPI: true
+	}
+}])
+
 async function main() {
 	await app.whenReady()
+	protocol.handle('app', serveFile)
 
 	const window = new BrowserWindow({
 		webPreferences: {
@@ -13,13 +24,22 @@ async function main() {
 		width: 1280,
 		height: 720,
 		titleBarStyle: 'hidden',
-		titleBarOverlay: true
+		titleBarOverlay: { color: '#F3ECDD', symbolColor: '#1E1A15', height: 36 }
 	})
 
 	ipcMain.handle('api', callServer)
 
 	window.on('closed', () => app.quit())
-	window.loadFile('window/index.html')
+	window.loadURL('app://lowkey/')
+}
+
+function serveFile(request) {
+	const { pathname } = new URL(request.url)
+	const file = path.extname(pathname) ? pathname : 'index.html'
+
+	const filePath = path.join(__dirname, 'window', file)
+
+	return net.fetch(pathToFileURL(filePath).href)
 }
 
 async function callServer(event, method, route, body, token) {
