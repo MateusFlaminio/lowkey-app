@@ -10,11 +10,11 @@ async function seed() {
 
 	const userIds = {}
 
-	for (const username of users) {
+	for (const { name, username } of users) {
 		userIds[username] = await findOrInsert(
 			'users',
 			{ username },
-			{ ...hashPassword(password), friends: [] }
+			{ name, ...hashPassword(password), friends: [] }
 		)
 	}
 

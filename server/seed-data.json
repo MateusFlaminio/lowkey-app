@@ -1,8 +1,14 @@
 {
 	"password": "lowkey123",
 	"users": [
-		"demo",
-		"ana"
+		{
+			"name": "Demo User",
+			"username": "demo"
+		},
+		{
+			"name": "Ana",
+			"username": "ana"
+		}
 	],
 	"packs": [
 		{

@@ -1,8 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('api', {
-	register: (username, password) => callEndpoint('POST', '/api/auth/register', { username, password }),
-	login: (username, password) => callEndpoint('POST', '/api/auth/login', { username, password }),
+	register: user => callEndpoint('POST', '/api/auth/register', user),
+	login: user => callEndpoint('POST', '/api/auth/login', user),
 	logout: () => callEndpoint('POST', '/api/auth/logout'),
 	getMe: () => callEndpoint('GET', '/api/auth/me')
 })

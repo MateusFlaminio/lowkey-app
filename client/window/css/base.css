@@ -5,6 +5,9 @@
 }
 
 body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
 	background: var(--color-paper);
 	color: var(--color-ink);
 	font-family: var(--font-mono);
@@ -17,6 +20,10 @@ nav {
 	gap: 1.125rem;
 	padding: 1rem;
 	app-region: drag;
+
+	&.signed-out > * {
+		visibility: hidden;
+	}
 
 	span {
 		color: var(--color-ink-faint);
@@ -48,6 +55,7 @@ nav {
 }
 
 main {
+	width: 100%;
 	max-width: 70rem;
 	margin: 0 auto;
 	padding: 2rem;
@@ -61,4 +69,21 @@ main {
 	a {
 		color: var(--color-red);
 	}
+
+	& > button {
+		margin-top: 1.5rem;
+	}
+}
+
+button {
+	height: 3.25rem;
+	padding: 0 2rem;
+	border: none;
+	border-radius: 4px;
+	background: var(--color-ink);
+	color: var(--color-sheet);
+	font: bold 0.8125rem var(--font-mono);
+	letter-spacing: 0.125rem;
+	text-transform: uppercase;
+	cursor: pointer;
 }

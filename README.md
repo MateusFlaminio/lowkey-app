@@ -66,6 +66,7 @@ Mateus Flamínio:
 - Accounts and login endpoints
 - API calls through the Electron main process
 - App shell and client router
+- Login and profile views, protected routes
 <!-- TODO: add entry for each task done -->
 
 

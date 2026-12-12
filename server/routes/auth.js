@@ -6,15 +6,20 @@ const usersCollection = db.collection('users')
 const sessionsCollection = db.collection('sessions')
 
 async function register(message, response) {
-	const { username, password } = await readJSON(message)
+	const { name, username, password } = await readJSON(message)
 	const userRegex = /^\w{3,20}$/
+	const passwordRegex = /^(?=.*\d).{8,}$/
+
+	if (typeof name !== 'string' || !name.trim() || name.length > 30) {
+		return sendJSON(response, 400, { error: 'Name must have 1 to 30 characters' })
+	}
 
 	if (typeof username !== 'string' || !userRegex.test(username)) {
 		return sendJSON(response, 400, { error: 'Username must have 3 to 20 letters, digits or _' })
 	}
 
-	if (typeof password !== 'string' || password.length < 6) {
-		return sendJSON(response, 400, { error: 'Password must have at least 6 characters' })
+	if (typeof password !== 'string' || !passwordRegex.test(password)) {
+		return sendJSON(response, 400, { error: 'Password must have at least 8 characters, one of them a number' })
 	}
 
 	const existingUser = await usersCollection.findOne({ username })
@@ -23,7 +28,7 @@ async function register(message, response) {
 	}
 
 	const { passwordHash, salt } = hashPassword(password)
-	const user = { username, passwordHash, salt, friends: [] }
+	const user = { name: name.trim(), username, passwordHash, salt, friends: [] }
 
 	await usersCollection.insertOne(user)
 
@@ -63,7 +68,7 @@ async function getMe(message, response) {
 	return sendJSON(response, 200, user)
 }
 
-async function sendSession(response, statusCode, { _id, username }) {
+async function sendSession(response, statusCode, { _id, name, username }) {
 	const token = crypto.randomBytes(32).toString('hex')
 
 	await sessionsCollection.insertOne({
@@ -72,7 +77,7 @@ async function sendSession(response, statusCode, { _id, username }) {
 		createdAt: new Date()
 	})
 
-	return sendJSON(response, statusCode, { token, user: { _id, username } })
+	return sendJSON(response, statusCode, { token, user: { _id, name, username } })
 }
 
 module.exports = {

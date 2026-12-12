@@ -35,7 +35,7 @@ async function getSessionUser(message) {
 		return null
 	}
 
-	return db.collection('users').findOne({ _id: session.userId }, { projection: { username: 1 } })
+	return db.collection('users').findOne({ _id: session.userId }, { projection: { name: 1, username: 1 } })
 }
 
 function getTokenHash(message) {
