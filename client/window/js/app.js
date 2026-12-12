@@ -1,0 +1,73 @@
+const routes = {
+	'/': { view: 'test', needsLogin: true },
+	'/stats': { view: 'stats', needsLogin: true },
+	'/profile': { view: 'profile', script: 'profile', needsLogin: true },
+	'/login': { view: 'login', script: 'auth', guestOnly: true },
+	'/register': { view: 'register', script: 'auth', guestOnly: true }
+}
+
+async function start() {
+	document.addEventListener('click', handleClick)
+	window.addEventListener('popstate', render)
+
+	const { status } = await api.getMe()
+	if (status === 401) {
+		localStorage.removeItem('token')
+	}
+
+	render()
+}
+
+function handleClick(event) {
+	const link = event.target.closest('a[href^="/"]')
+
+	if (link) {
+		event.preventDefault()
+		navigate(link.getAttribute('href'))
+	}
+}
+
+function navigate(path) {
+	history.pushState(null, '', path)
+	render()
+}
+
+async function render() {
+	redirect()
+
+	const path = location.pathname
+	const { view = 'not-found', script, needsLogin } = routes[path] ?? {}
+	const response = await fetch(`/views/${view}.html`)
+
+	const mainElement = document.querySelector('main')
+	mainElement.innerHTML = await response.text()
+
+	const navElement = document.querySelector('nav')
+	navElement.classList.toggle('signed-out', !needsLogin)
+
+
+	const navLinks = document.querySelectorAll('nav a')
+	for (const link of navLinks) {
+		link.ariaCurrent = link.getAttribute('href') === path ? 'page' : null
+	}
+
+	if (script) {
+		const { setup } = await import(`./views/${script}.js`)
+		setup(mainElement, navigate)
+	}
+}
+
+// protected routes need a user, login and register are only for guests
+function redirect() {
+	const loggedIn = localStorage.getItem('token') !== null
+	const route = routes[location.pathname]
+
+	if (route?.needsLogin && !loggedIn) {
+		history.replaceState(null, '', '/login')
+	}
+	else if (route?.guestOnly && loggedIn) {
+		history.replaceState(null, '', '/')
+	}
+}
+
+start()

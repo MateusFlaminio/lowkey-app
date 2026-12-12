@@ -4,11 +4,86 @@
 	padding: 0;
 }
 
-.titlebar {
-	height: 30px;
-	width: 100%;
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background: var(--color-paper);
+	color: var(--color-ink);
+	font-family: var(--font-mono);
+}
+
+nav {
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	gap: 1.125rem;
+	padding: 1rem;
 	app-region: drag;
+
+	&.signed-out > * {
+		visibility: hidden;
+	}
+
+	span {
+		color: var(--color-ink-faint);
+		font-size: 0.9375rem;
+		line-height: 1.375rem;
+	}
+
+	a {
+		app-region: no-drag;
+		color: var(--color-ink-soft);
+		font-size: 0.75rem;
+		font-weight: bold;
+		line-height: 0.875rem;
+		letter-spacing: 0.125rem;
+		padding-bottom: 0.25rem;
+		text-decoration: none;
+		text-transform: uppercase;
+		border-bottom: 2px solid transparent;
+
+		&:hover {
+			color: var(--color-ink);
+		}
+
+		&[aria-current='page'] {
+			color: var(--color-ink);
+			border-color: var(--color-red);
+		}
+	}
+}
+
+main {
+	width: 100%;
+	max-width: 70rem;
+	margin: 0 auto;
+	padding: 2rem;
+
+	h1 {
+		font-family: var(--font-serif);
+		font-size: 2.5rem;
+		margin-bottom: 1rem;
+	}
+
+	a {
+		color: var(--color-red);
+	}
+
+	& > button {
+		margin-top: 1.5rem;
+	}
+}
+
+button {
+	height: 3.25rem;
+	padding: 0 2rem;
+	border: none;
+	border-radius: 4px;
+	background: var(--color-ink);
+	color: var(--color-sheet);
+	font: bold 0.8125rem var(--font-mono);
+	letter-spacing: 0.125rem;
+	text-transform: uppercase;
+	cursor: pointer;
 }

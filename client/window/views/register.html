@@ -1,0 +1,47 @@
+<div class="auth">
+	<img class="coffee-ring" src="/assets/login/coffee-ring.svg" alt="">
+
+	<section class="letter">
+		<h2>LowKey</h2>
+		<p>House rules</p>
+		<ol>
+			<li>Eyes on the page, never on the keys.</li>
+			<li>Fingers rest on A S D F and J K L ;</li>
+			<li>Accuracy first. Speed follows.</li>
+			<li>A typo is a lesson, not a failure.</li>
+		</ol>
+		<p>Sign below and take a seat.</p>
+		<div class="stamp">
+			<img src="/assets/login/stamp-outer.svg" alt="">
+			<img src="/assets/login/stamp-inner.svg" alt="">
+			<p>Approved<br>for<br>practice</p>
+		</div>
+	</section>
+
+	<form class="card" data-action="register">
+		<img class="paperclip" src="/assets/login/paperclip.svg" alt="">
+		<header>
+			<h1>Open an account</h1>
+			<span>No. ____</span>
+		</header>
+		<p class="subtitle">Keep your chapters, stars and ledger in one place.</p>
+
+		<label>
+			Name
+			<input name="name" autocomplete="name" maxlength="30" required autofocus>
+		</label>
+		<label>
+			Username
+			<input name="username" autocomplete="username" pattern="\w{3,20}" title="3 to 20 letters, digits or _" required>
+		</label>
+		<label>
+			Password
+			<input name="password" type="password" autocomplete="new-password" pattern="(?=.*\d).{8,}" title="8 characters or more, one of them a number" required>
+		</label>
+		<p class="hint">(eight characters or more, one of them a number)</p>
+		<p role="alert"></p>
+
+		<button>Open account →</button>
+		<p class="switch">Already have a card? <a href="/login">Sign in</a></p>
+	</form>
+</div>

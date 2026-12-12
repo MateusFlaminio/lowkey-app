@@ -1,0 +1,77 @@
+{
+	"password": "lowkey123",
+	"users": [
+		{
+			"name": "Demo User",
+			"username": "demo"
+		},
+		{
+			"name": "Ana",
+			"username": "ana"
+		}
+	],
+	"packs": [
+		{
+			"owner": "demo",
+			"name": "Pangrams",
+			"language": "en",
+			"texts": [
+				"The quick brown fox jumps over the lazy dog.",
+				"Pack my box with five dozen liquor jugs.",
+				"How vexingly quick daft zebras jump!",
+				"The five boxing wizards jump quickly."
+			]
+		},
+		{
+			"owner": "demo",
+			"name": "Everyday English",
+			"language": "en",
+			"texts": [
+				"The morning train was late again, so she bought a coffee and read the news while she waited on the platform.",
+				"Good habits are built slowly. Practise a little every day and your fingers will start to find the keys on their own.",
+				"We planned to walk along the river, but the sky turned grey and we spent the afternoon playing cards at home."
+			]
+		},
+		{
+			"owner": "ana",
+			"name": "Dia a dia",
+			"language": "pt",
+			"texts": [
+				"Hoje acordei cedo, fiz um café e abri a janela para ouvir os pássaros antes de começar a trabalhar.",
+				"A estação está cheia de estudantes que regressam a casa depois de uma semana de exames difíceis.",
+				"Não há pressa: escreve com atenção, corrige os erros e a velocidade virá com o tempo."
+			]
+		},
+		{
+			"owner": "ana",
+			"name": "Coimbra",
+			"language": "pt",
+			"texts": [
+				"A Universidade de Coimbra é uma das mais antigas da Europa e a sua torre vê-se de quase toda a cidade.",
+				"O rio Mondego atravessa Coimbra, e ao fim da tarde há sempre alguém a correr ou a passear nas margens.",
+				"Na Queima das Fitas, as ruas enchem-se de capas negras, música e famílias que vêm celebrar com os finalistas."
+			]
+		},
+		{
+			"owner": "demo",
+			"name": "Tricky words",
+			"language": "en",
+			"isPublic": false,
+			"texts": [
+				"Rhythm, queue and necessary are words that trip up even careful typists.",
+				"Accommodate, conscientious and mischievous all hide a letter you might forget."
+			]
+		},
+		{
+			"owner": "ana",
+			"name": "Pangrams (ana)",
+			"language": "en",
+			"forkOf": "Pangrams",
+			"texts": [
+				"The quick brown fox jumps over the lazy dog.",
+				"Pack my box with five dozen liquor jugs.",
+				"Sphinx of black quartz, judge my vow."
+			]
+		}
+	]
+}
