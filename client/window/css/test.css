@@ -1,0 +1,61 @@
+.typing-test {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+	max-width: 50rem;
+	margin: 0 auto;
+}
+
+.typing-stats {
+	display: flex;
+	gap: 2.5rem;
+
+	.label {
+		color: var(--color-ink-faint);
+		font-size: 0.75rem;
+		font-weight: bold;
+		letter-spacing: 0.125rem;
+		text-transform: uppercase;
+	}
+
+	.value {
+		font-family: var(--font-serif);
+		font-size: 2rem;
+	}
+}
+
+.typing-text {
+	padding: 2rem;
+	background: var(--color-sheet);
+	border: 1px solid var(--color-rule);
+	border-radius: 4px;
+	color: var(--color-ink-faint);
+	font-family: var(--font-typewriter);
+	font-size: 1.5rem;
+	line-height: 2.5rem;
+	white-space: pre-wrap;
+	user-select: none;
+
+	span.correct {
+		color: var(--color-ink);
+	}
+
+	span.incorrect {
+		color: var(--color-red);
+		background: var(--color-red-soft);
+	}
+
+	span.current {
+		background: var(--color-highlight);
+	}
+}
+
+.typing-hint {
+	min-height: 1.25rem;
+	color: var(--color-ink-soft);
+	font-size: 0.875rem;
+}
+
+.typing-test .restart {
+	align-self: flex-start;
+}
