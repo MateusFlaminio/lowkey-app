@@ -1,4 +1,5 @@
 import { getRandomText } from '../data.js'
+import { createKeyboard } from '../keyboard.js'
 
 export function setup(container) {
 	const textElement = container.querySelector('.typing-text')
@@ -7,6 +8,7 @@ export function setup(container) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
 	let state
 	let timer = null
@@ -60,6 +62,7 @@ export function setup(container) {
 		const expected = state.text[state.typed.length]
 		state.keystrokes++
 		if (event.key !== expected) state.mistakes++
+		keyboard.press(event.key, event.key === expected)
 
 		state.typed += event.key
 		updateText()
@@ -86,6 +89,8 @@ export function setup(container) {
 			span.classList.toggle('incorrect', typedChar !== undefined && typedChar !== state.text[i])
 			span.classList.toggle('current', i === state.typed.length)
 		}
+
+		keyboard.setNext(state.text[state.typed.length])
 	}
 
 	function updateStats() {
