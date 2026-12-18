@@ -5,6 +5,16 @@ const { sendJSON } = require('./utils')
 
 const PORT = process.env.SERVER_PORT || 3000
 
+const routeList = Object.entries(routes).map(([route, handler]) => {
+	const [method, path] = route.split(' ')
+
+	return {
+		method,
+		regex: toRegex(path),
+		handler
+	}
+})
+
 async function main() {
 	console.log('Connecting to mongodb...')
 	await client.connect()
@@ -24,10 +34,10 @@ async function serve(message, response) {
 	try {
 		const url = new URL(message.url, `http://${message.headers.host}`)
 
-		const handler = routes[`${message.method} ${url.pathname}`]
+		const { handler, params } = findRoute(message.method, url.pathname)
 
 		if (handler) {
-			return await handler(message, response, url)
+			return await handler(message, response, url, params)
 		}
 
 		return sendJSON(response, 404, { error: 'Endpoint not found' })
@@ -36,6 +46,23 @@ async function serve(message, response) {
 		console.error('Server error:', error)
 		return sendJSON(response, 500, { error: 'Internal Server Error' })
 	}
+}
+
+function findRoute(method, pathname) {
+	const route = routeList.find(route => route.method === method && route.regex.test(pathname))
+
+	if (!route) {
+		return {}
+	}
+
+	return {
+		handler: route.handler,
+		params: pathname.match(route.regex).groups
+	}
+}
+
+function toRegex(routePath) {
+	return new RegExp('^' + routePath.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$')
 }
 
 main()
