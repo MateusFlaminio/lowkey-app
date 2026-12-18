@@ -14,6 +14,13 @@ async function main() {
 }
 
 async function serve(message, response) {
+	const start = Date.now()
+	const timestamp = new Date(start).toISOString().slice(0, 19).replace('T', ' ')
+
+	response.on('finish', () => {
+		console.log(`[${timestamp}] ${message.method} ${message.url} ${response.statusCode} (${Date.now() - start}ms)`)
+	})
+
 	try {
 		const url = new URL(message.url, `http://${message.headers.host}`)
 
