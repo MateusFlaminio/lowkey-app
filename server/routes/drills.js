@@ -34,8 +34,9 @@ async function getDrill(message, response, url) {
 }
 
 async function getWeakest(userId, type) {
-	const stats = await keyStatsCollection.find({ userId, type })
-		.toArray()
+	const stats = await keyStatsCollection.find({ userId, type }).toArray()
+
+	return stats
 		.filter(({ hits, misses }) => hits + misses >= MIN_ATTEMPTS)
 		.map(({ key, hits, misses, totalMs }) => ({
 			key,
@@ -44,8 +45,6 @@ async function getWeakest(userId, type) {
 		}))
 		.toSorted((a, b) => b.missRate - a.missRate || b.avgMs - a.avgMs)
 		.slice(0, TARGET_COUNT)
-
-	return stats
 }
 
 async function getWords(language) {
