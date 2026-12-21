@@ -58,6 +58,7 @@ export function setup(container, navigate) {
 
 		state = {
 			text: data.content,
+			timeLimitMs: data.timeLimit ? data.timeLimit * 1000 : null,
 			typed: '',
 			keystrokes: 0,
 			mistakes: 0,
@@ -71,8 +72,12 @@ export function setup(container, navigate) {
 			span.textContent = char
 			return span
 		}))
+		textElement.classList.toggle('timed', state.timeLimitMs !== null)
+		textElement.scrollTop = 0
 
-		hintElement.textContent = 'Start typing to begin.'
+		hintElement.textContent = state.timeLimitMs
+			? `Timed test: type as much as you can in ${formatTime(state.timeLimitMs)}. Start typing to begin.`
+			: 'Start typing to begin.'
 		updateText()
 		updateStats()
 	}
@@ -90,13 +95,16 @@ export function setup(container, navigate) {
 		if (event.key.length !== 1) return
 		event.preventDefault()
 
+		if (state.startTime && isTimeUp()) return finish()
+
 		if (!state.startTime) {
 			state.startTime = Date.now()
 			hintElement.textContent = ''
 			timer = setInterval(() => {
 				if (!textElement.isConnected) return clearInterval(timer)
+				if (isTimeUp()) return finish()
 				updateStats()
-			}, 250)
+			}, 100)
 		}
 
 		const expected = state.text[state.typed.length]
@@ -113,12 +121,20 @@ export function setup(container, navigate) {
 		if (state.typed.length === state.text.length) finish()
 	}
 
+	function isTimeUp() {
+		return state.timeLimitMs !== null && Date.now() - state.startTime >= state.timeLimitMs
+	}
+
 	async function finish() {
-		state.endTime = Date.now()
+		if (state.endTime) return
+
+		state.endTime = state.timeLimitMs
+			? Math.min(Date.now(), state.startTime + state.timeLimitMs)
+			: Date.now()
 		clearInterval(timer)
 		timer = null
 		updateStats()
-		hintElement.textContent = 'Saving result...'
+		hintElement.textContent = isTimeUp() ? 'Time is up! Saving result...' : 'Saving result...'
 
 		const finished = state
 		const { status, data } = await api.saveResult({
@@ -172,17 +188,29 @@ export function setup(container, navigate) {
 		}
 
 		keyboard.setNext(state.text[state.typed.length])
+		if (state.timeLimitMs) scrollToCurrent()
+	}
+
+	function scrollToCurrent() {
+		const current = textElement.children[state.typed.length] ?? textElement.lastElementChild
+		if (!current) return
+
+		const lineHeight = parseFloat(getComputedStyle(textElement).lineHeight)
+		textElement.scrollTop = Math.max(0, current.offsetTop - lineHeight)
 	}
 
 	function updateStats() {
 		if (!state.startTime) {
 			wpmElement.textContent = '0'
 			accuracyElement.textContent = '100%'
-			timeElement.textContent = '0:00'
+			timeElement.textContent = formatTime(state.timeLimitMs ?? 0)
 			return
 		}
 
-		const elapsedMs = (state.endTime ?? Date.now()) - state.startTime
+		const elapsedMs = Math.min(
+			(state.endTime ?? Date.now()) - state.startTime,
+			state.timeLimitMs ?? Infinity
+		)
 		const minutes = elapsedMs / 60000
 
 		// standard WPM: a "word" is 5 characters, only correct characters count
@@ -194,7 +222,10 @@ export function setup(container, navigate) {
 
 		wpmElement.textContent = wpm
 		accuracyElement.textContent = `${accuracy}%`
-		timeElement.textContent = formatTime(elapsedMs)
+		timeElement.textContent = state.timeLimitMs
+			? formatTime(Math.ceil((state.timeLimitMs - elapsedMs) / 1000) * 1000)
+			: formatTime(elapsedMs)
+		timeElement.classList.toggle('running-out', state.timeLimitMs !== null && state.timeLimitMs - elapsedMs <= 10000)
 	}
 
 	restartButton.addEventListener('click', () => {

@@ -46,6 +46,17 @@
 	span.current {
 		background: var(--color-highlight);
 	}
+
+	&.timed {
+		position: relative;
+		max-height: calc(48px * 3);
+		overflow: hidden;
+		scroll-behavior: smooth;
+	}
+}
+
+.time.running-out {
+	color: var(--color-red);
 }
 
 .typing-hint {
