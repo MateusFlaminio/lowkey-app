@@ -1,0 +1,228 @@
+/* level complete: a report card laid over the blurred typewriter */
+.report {
+	margin: auto;
+	padding: 0;
+	border: none;
+	background: transparent;
+	overflow: visible;
+
+	&::backdrop {
+		background: #f3ecdd8c;
+		backdrop-filter: blur(4px);
+	}
+
+	ul {
+		list-style: none;
+	}
+}
+
+.report-card {
+	width: 540px;
+	padding: 8px;
+	border: 1.5px solid var(--color-ink);
+	background: var(--color-sheet);
+	filter: drop-shadow(0 18px 18px #402e1429) drop-shadow(0 2px 1.5px #402e141a);
+	transform: rotate(0.6deg);
+}
+
+.report-inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 28px 34px;
+	border: 0.75px solid var(--color-ink);
+}
+
+.report-kicker,
+.report-missed p {
+	color: var(--color-ink-soft);
+	font: bold 11px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+}
+
+.report-stamp {
+	position: absolute;
+	top: 18px;
+	right: -42px;
+	padding: 6px 12px;
+	border: 3px solid var(--color-red);
+	border-radius: 4px;
+	color: var(--color-red);
+	font: bold 14px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	opacity: 0.85;
+	transform: rotate(12deg);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.report-stars {
+	display: flex;
+	align-items: end;
+	gap: 10px;
+	margin-top: 14px;
+
+	img {
+		display: block;
+	}
+
+	img:nth-child(1) {
+		transform: rotate(8deg);
+	}
+
+	img:nth-child(2) {
+		transform: rotate(-3deg);
+	}
+
+	img:nth-child(3) {
+		transform: rotate(-6deg);
+	}
+}
+
+.report h2 {
+	margin-top: 14px;
+	font: bold 30px/36px var(--font-serif);
+	letter-spacing: -0.3px;
+}
+
+.report-subtitle {
+	margin-top: 2px;
+	color: var(--color-ink-soft);
+	font: italic 17px/24px var(--font-serif);
+}
+
+.report .stat-strip {
+	width: 100%;
+	margin-top: 20px;
+	border-width: 1px;
+
+	& > div {
+		padding: 12px 0;
+
+		& + div {
+			border-left-width: 1px;
+		}
+	}
+
+	dd {
+		font-size: 34px;
+		font-weight: bold;
+		line-height: 38px;
+		letter-spacing: -0.4px;
+	}
+
+	dt {
+		margin-top: 0;
+		font-size: 11px;
+		line-height: 14px;
+		letter-spacing: 2px;
+	}
+}
+
+.report-goals {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	margin-top: 18px;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--color-ink-faint);
+		font: 15px/22px var(--font-mono);
+
+		&.met {
+			color: var(--color-ink);
+		}
+	}
+}
+
+/* typed-over box: a red X when the goal is met */
+.report-box {
+	display: grid;
+	place-content: center;
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid var(--color-ink);
+	color: var(--color-red);
+	font: bold 16px/22px var(--font-mono);
+}
+
+.report-missed {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	margin-top: 16px;
+
+	&[hidden] {
+		display: none;
+	}
+
+	p {
+		flex: 1;
+	}
+
+	ul {
+		display: flex;
+		gap: 8px;
+	}
+
+	.key {
+		width: 30px;
+		height: 30px;
+		border-width: 2px;
+		border-radius: 15px;
+		font-size: 14px;
+		line-height: 18px;
+		filter: drop-shadow(0 3px 1px #00000073);
+		transform: none;
+	}
+}
+
+.report-actions {
+	display: flex;
+	gap: 12px;
+	width: 100%;
+	margin-top: 24px;
+
+	button,
+	.button {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 48px;
+		padding: 0;
+		border-radius: 4px;
+		font: bold 13px/14px var(--font-mono);
+		letter-spacing: 2px;
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: pre;
+	}
+
+	.report-retype {
+		border: 1.5px solid var(--color-ink);
+		background: transparent;
+		color: var(--color-ink);
+
+		&:hover {
+			background: var(--color-ink);
+			color: var(--color-sheet);
+		}
+	}
+
+	.report-next {
+		background: var(--color-ink);
+		color: var(--color-sheet);
+	}
+}

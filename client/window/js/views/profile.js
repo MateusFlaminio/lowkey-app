@@ -1,13 +1,7 @@
-// hardcoded until the profile, stats and packs endpoints are wired up
+// name, handle and typing stats come from the server, the rest is hardcoded until its endpoints exist
 const profile = {
-	name: 'Gui',
-	username: 'gui',
-	memberSince: 'Oct 2026',
 	email: 'gui@student.uc.pt',
 	streakDays: 5,
-	avgWpm: 46,
-	bestWpm: 58,
-	accuracy: 95.8,
 	keyboardLayout: 'QWERTY',
 	preferences: [
 		{ id: 'clack', label: 'Typewriter clack sounds', on: true },
@@ -18,10 +12,7 @@ const profile = {
 		{ key: ';', rate: 14 },
 		{ key: "'", rate: 12 },
 		{ key: 'P', rate: 9 }
-	],
-	minutesAtDesk: 192,
-	stars: 17,
-	maxStars: 45
+	]
 }
 
 const packs = [
@@ -44,15 +35,10 @@ const packs = [
 const PACKS_PER_PAGE = 6
 const LAYOUTS = ['QWERTY', 'AZERTY', 'QWERTZ', 'Dvorak']
 
-export function setup(container, navigate) {
+export async function setup(container, navigate) {
 	const $ = selector => container.querySelector(selector)
 
-	$('.name').textContent = profile.name
-	$('.handle').textContent = `@${profile.username} · since ${profile.memberSince}`
 	$('.streak span').textContent = `${profile.streakDays}-day streak`
-	$('.avg-wpm').textContent = profile.avgWpm
-	$('.best-wpm').textContent = profile.bestWpm
-	$('.accuracy').textContent = `${profile.accuracy}%`
 	$('.email').textContent = profile.email
 
 	$('.logout').addEventListener('click', () => logout(navigate))
@@ -61,13 +47,46 @@ export function setup(container, navigate) {
 	renderPreferences($('.toggles'))
 	renderMissedKeys($('.missed-keys'))
 
-	const hours = Math.floor(profile.minutesAtDesk / 60)
-	const minutes = String(profile.minutesAtDesk % 60).padStart(2, '0')
-	$('.time-at-desk').textContent = `${hours}h ${minutes}`
-	$('.stars').textContent = `${profile.stars} / ${profile.maxStars} ★`
 
 	$('.pack-count').textContent = `${packs.length} packs`
 	renderPacks(container, navigate, 1)
+
+	const [me, summary] = await Promise.all([api.getMe(), api.getSummary()])
+
+	if (me.status === 401 || summary.status === 401) {
+		localStorage.removeItem('token')
+		return navigate('/login')
+	}
+
+	if (me.status !== 200) {
+		$('.name').textContent = me.data.error
+		return
+	}
+
+	$('.name').textContent = me.data.name
+	$('.handle').textContent = `@${me.data.username} · since ${memberSince(me.data._id)}`
+
+	if (summary.status === 200) {
+		renderSummary($, summary.data)
+	}
+}
+
+// a MongoDB id starts with its creation time in seconds, as 8 hex digits
+function memberSince(id) {
+	const created = new Date(parseInt(id.slice(0, 8), 16) * 1000)
+
+	return created.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+}
+
+function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs, stars, maxStars }) {
+	$('.avg-wpm').textContent = tests > 0 ? avgWpm : '–'
+	$('.best-wpm').textContent = tests > 0 ? bestWpm : '–'
+	$('.accuracy').textContent = tests > 0 ? `${accuracy}%` : '–'
+
+	const totalMinutes = Math.floor(durationMs / 60000)
+	const minutes = String(totalMinutes % 60).padStart(2, '0')
+	$('.time-at-desk').textContent = `${Math.floor(totalMinutes / 60)}h ${minutes}`
+	$('.stars').textContent = `${stars} / ${maxStars} ★`
 }
 
 function renderLayout(button) {

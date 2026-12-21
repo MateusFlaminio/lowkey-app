@@ -1,0 +1,222 @@
+const { db } = require('../db')
+const { sendJSON, readJSON, getSessionUser } = require('../utils')
+const { findVisiblePack } = require('./packs')
+
+const MODES = ['text', 'words']
+const MAX_DURATION_MS = 60 * 60 * 1000
+
+const resultsCollection = db.collection('results')
+const levelsCollection = db.collection('levels')
+
+async function saveResult(message, response) {
+	const user = await getSessionUser(message)
+
+	if (!user) {
+		return sendJSON(response, 401, { error: 'Not logged in' })
+	}
+
+	const body = await readJSON(message)
+	const error = validateCounts(body)
+
+	if (error) {
+		return sendJSON(response, 400, { error })
+	}
+
+	const source = await findSource(body, user)
+
+	if (source.error) {
+		return sendJSON(response, source.status, { error: source.error })
+	}
+
+	const { durationMs, keystrokes, mistakes, correctChars } = body
+	const result = {
+		userId: user._id,
+		...source.fields,
+		durationMs,
+		keystrokes,
+		mistakes,
+		correctChars,
+		...computeStats(body),
+		createdAt: new Date()
+	}
+
+	if (!source.level) {
+		await resultsCollection.insertOne(result)
+		return sendJSON(response, 201, result)
+	}
+
+	const goals = source.level.goals ?? []
+	const goalsMet = goals.map(({ stat, min }) => result[stat] >= min)
+	result.stars = goalsMet.filter(Boolean).length
+
+	const [previous] = await resultsCollection
+		.find({ userId: user._id, source: 'level', level: result.level })
+		.sort({ wpm: -1 })
+		.limit(1)
+		.toArray()
+
+	const next = await levelsCollection.findOne(
+		{ level: { $gt: result.level } },
+		{ sort: { level: 1 }, projection: { level: 1 } }
+	)
+
+	await resultsCollection.insertOne(result)
+
+	return sendJSON(response, 201, {
+		...result,
+		name: source.level.name ?? null,
+		goals,
+		goalsMet,
+		newBest: previous !== undefined && result.wpm > previous.wpm,
+		nextLevel: next?.level ?? null
+	})
+}
+
+async function listLevels(message, response) {
+	const user = await getSessionUser(message)
+
+	if (!user) {
+		return sendJSON(response, 401, { error: 'Not logged in' })
+	}
+
+	const levels = await levelsCollection
+		.find({}, { projection: { _id: 0, level: 1, name: 1, wordCount: 1, goals: 1 } })
+		.sort({ level: 1 })
+		.toArray()
+
+	const best = await resultsCollection.aggregate([
+		{ $match: { userId: user._id, source: 'level' } },
+		{
+			$group: {
+				_id: '$level',
+				bestWpm: { $max: '$wpm' },
+				bestAccuracy: { $max: '$accuracy' },
+				bestStars: { $max: '$stars' },
+				attempts: { $sum: 1 }
+			}
+		}
+	]).toArray()
+
+	const bestByLevel = new Map(best.map(({ _id, ...stats }) => [_id, stats]))
+
+	return sendJSON(response, 200, levels.map(level => ({
+		...level,
+		completed: bestByLevel.has(level.level),
+		...bestByLevel.get(level.level)
+	})))
+}
+
+async function getSummary(message, response) {
+	const user = await getSessionUser(message)
+
+	if (!user) {
+		return sendJSON(response, 401, { error: 'Not logged in' })
+	}
+
+	const [totals] = await resultsCollection.aggregate([
+		{ $match: { userId: user._id } },
+		{
+			$group: {
+				_id: null,
+				tests: { $sum: 1 },
+				avgWpm: { $avg: '$wpm' },
+				bestWpm: { $max: '$wpm' },
+				keystrokes: { $sum: '$keystrokes' },
+				mistakes: { $sum: '$mistakes' },
+				durationMs: { $sum: '$durationMs' }
+			}
+		}
+	]).toArray()
+
+	const levelsCompleted = (await resultsCollection.distinct('level', { userId: user._id, source: 'level' })).length
+	const stars = await countStars(user._id)
+
+	if (!totals) {
+		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted, ...stars })
+	}
+
+	const accuracy = totals.keystrokes > 0
+		? Math.round((totals.keystrokes - totals.mistakes) / totals.keystrokes * 100)
+		: 0
+
+	return sendJSON(response, 200, {
+		tests: totals.tests,
+		avgWpm: Math.round(totals.avgWpm),
+		bestWpm: totals.bestWpm,
+		accuracy,
+		durationMs: totals.durationMs,
+		levelsCompleted,
+		...stars
+	})
+}
+
+async function countStars(userId) {
+	const [earned] = await resultsCollection.aggregate([
+		{ $match: { userId, source: 'level' } },
+		{ $group: { _id: '$level', stars: { $max: '$stars' } } },
+		{ $group: { _id: null, stars: { $sum: '$stars' } } }
+	]).toArray()
+
+	const [possible] = await levelsCollection.aggregate([
+		{ $group: { _id: null, stars: { $sum: { $size: { $ifNull: ['$goals', []] } } } } }
+	]).toArray()
+
+	return { stars: earned?.stars ?? 0, maxStars: possible?.stars ?? 0 }
+}
+
+async function findSource({ level, pack, mode = 'text' }, user) {
+	if (level !== undefined) {
+		if (!Number.isInteger(level) || level < 1) {
+			return { status: 400, error: 'Level must be a positive whole number' }
+		}
+
+		const levelDocument = await levelsCollection.findOne({ level })
+
+		if (!levelDocument) {
+			return { status: 404, error: 'Level not found' }
+		}
+
+		return { fields: { source: 'level', level }, level: levelDocument }
+	}
+
+	if (pack !== undefined) {
+		if (!MODES.includes(mode)) {
+			return { status: 400, error: `Mode must be one of: ${MODES.join(', ')}` }
+		}
+
+		const visiblePack = typeof pack === 'string' ? await findVisiblePack(pack, user) : null
+
+		if (!visiblePack) {
+			return { status: 404, error: 'Pack not found' }
+		}
+
+		return { fields: { source: 'pack', packId: visiblePack._id, mode } }
+	}
+
+	return { status: 400, error: 'A result needs a level or a pack' }
+}
+
+function validateCounts({ durationMs, keystrokes, mistakes, correctChars }) {
+	const counts = [durationMs, keystrokes, mistakes, correctChars]
+
+	if (counts.some(count => !Number.isInteger(count) || count < 0)) {
+		return 'durationMs, keystrokes, mistakes and correctChars must be whole numbers'
+	}
+
+	if (durationMs === 0 || durationMs > MAX_DURATION_MS) {
+		return 'durationMs must be between 1 ms and 1 hour'
+	}
+
+	if (keystrokes === 0 || mistakes > keystrokes || correctChars > keystrokes) {
+		return 'Counts do not add up'
+	}
+}
+
+function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
+	return {
+		wpm: Math.round(correctChars / 5 / (durationMs / 60000)),
+		accuracy: Math.round((keystrokes - mistakes) / keystrokes * 100)
+	}
+}
+
+module.exports = { saveResult, listLevels, getSummary }
