@@ -67,6 +67,7 @@ Mateus Flamínio:
 - API calls through the Electron main process
 - App shell and client router
 - Login and profile views, protected routes
+- Adaptive drills endpoint
 <!-- TODO: add entry for each task done -->
 
 
