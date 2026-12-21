@@ -1,0 +1,229 @@
+.typing-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.typing-stats {
+	display: flex;
+	gap: 2.5rem;
+
+	.label {
+		color: var(--color-ink-faint);
+		font-size: 0.75rem;
+		font-weight: bold;
+		letter-spacing: 0.125rem;
+		text-transform: uppercase;
+	}
+
+	.value {
+		font-family: var(--font-serif);
+		font-size: 2rem;
+	}
+}
+
+/* the paper sits in the machine, its bottom tucked behind the bail and platen */
+.sheet {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.5rem;
+	width: 900px;
+	max-width: 80%;
+	min-height: 340px;
+	margin-bottom: -32px;
+	padding: 40px 72px 60px;
+	background: var(--color-sheet);
+	filter: drop-shadow(0 18px 18px rgb(64 46 20 / 16%)) drop-shadow(0 2px 1.5px rgb(64 46 20 / 10%));
+}
+
+.typing-text {
+	color: var(--color-ink-faint);
+	font-family: var(--font-typewriter);
+	font-size: 32px;
+	line-height: 48px;
+	letter-spacing: 0.4px;
+	white-space: pre-wrap;
+	user-select: none;
+
+	span.correct {
+		color: var(--color-ink);
+	}
+
+	span.incorrect {
+		color: var(--color-red);
+		background: var(--color-red-soft);
+	}
+
+	span.current {
+		background: var(--color-highlight);
+	}
+}
+
+.typing-hint {
+	min-height: 14px;
+	color: var(--color-ink-soft);
+	font-size: 11px;
+	font-weight: bold;
+	line-height: 14px;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+}
+
+main:has(.typewriter) {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 0;
+}
+
+.typewriter {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: auto;
+	padding-top: 1.5rem;
+
+	/* keep the machine parts above the paper */
+	.paper-bail,
+	.platen,
+	.machine-body {
+		position: relative;
+		z-index: 1;
+	}
+}
+
+.paper-bail {
+	position: relative;
+	width: 85%;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--color-chrome);
+	box-shadow: 0 2px 2px rgb(0 0 0 / 25%);
+
+	.bail-roller {
+		position: absolute;
+		top: -3px;
+		width: 34px;
+		height: 10px;
+		border-radius: 5px;
+		background: var(--color-machine-key);
+
+		&:first-child {
+			left: 20%;
+		}
+
+		&:last-child {
+			right: 20%;
+		}
+	}
+}
+
+.platen {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	margin-top: 3px;
+
+	.platen-knob {
+		flex-shrink: 0;
+	}
+
+	.platen-roller {
+		flex: 1;
+		height: 38px;
+		border-radius: 19px;
+		background: linear-gradient(#4a423a, #1a1613);
+	}
+}
+
+.machine-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: calc(100% - 16px);
+	margin-top: -1px;
+	padding: 14px 40px 32px;
+	border-radius: 44px 44px 0 0;
+	background: linear-gradient(#3a332c, #1f1a16);
+
+	.brass-trim {
+		width: 100%;
+		height: 3px;
+		margin-bottom: 25px;
+		border-radius: 2px;
+		background: var(--color-brass);
+	}
+}
+
+.keyboard {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	.keyboard-row {
+		display: flex;
+		gap: 8px;
+	}
+}
+
+/* key states: default dark, next = cream, pressed = brass, missed = red */
+.key {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 50px;
+	height: 50px;
+	border: 3px solid var(--color-chrome);
+	border-radius: 25px;
+	background: var(--color-machine-key);
+	color: var(--color-paper);
+	font: bold 17px/20px var(--font-mono);
+	filter: drop-shadow(0 3px 1px rgb(0 0 0 / 45%));
+	transition: transform 80ms, filter 80ms;
+
+	&.small {
+		font-size: 9px;
+		line-height: 11px;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+	}
+
+	/* little bump on F and J */
+	&.home::after {
+		content: '';
+		position: absolute;
+		bottom: 9px;
+		left: 50%;
+		width: 10px;
+		height: 2px;
+		border-radius: 1px;
+		background: currentColor;
+		transform: translateX(-50%);
+	}
+
+	&.next {
+		border-color: var(--color-ink);
+		background: var(--color-sheet);
+		color: var(--color-ink);
+	}
+
+	&.pressed,
+	&.missed {
+		filter: drop-shadow(0 1px 0.5px rgb(0 0 0 / 45%));
+		transform: translateY(2px);
+	}
+
+	&.pressed {
+		border-color: var(--color-highlight);
+		background: var(--color-brass);
+		color: var(--color-ink);
+	}
+
+	&.missed {
+		border-color: var(--color-red-soft);
+		background: var(--color-red);
+		color: var(--color-sheet);
+	}
+}
