@@ -1,24 +1,88 @@
-<h1>Profile</h1>
-<p><strong class="name"></strong></p>
-<p class="username"></p>
+<div class="profile">
+	<h1>Profile</h1>
 
-<dl class="stat-strip profile-stats">
-	<div>
-		<dt>Avg words / min</dt>
-		<dd class="avg-wpm">–</dd>
-	</div>
-	<div>
-		<dt>Accuracy</dt>
-		<dd class="accuracy">–</dd>
-	</div>
-	<div>
-		<dt>Tests</dt>
-		<dd class="tests">–</dd>
-	</div>
-	<div>
-		<dt>Levels done</dt>
-		<dd class="levels-completed">–</dd>
-	</div>
-</dl>
+	<div class="profile-body">
+		<div class="profile-column left">
+			<section class="panel writer-card">
+				<header>
+					<p class="caps">Writer's card</p>
+					<button type="button" class="text-link logout">Log out</button>
+				</header>
 
-<button type="button" class="logout">Log out</button>
+				<div class="who">
+					<h2 class="name"></h2>
+					<p class="handle"></p>
+					<p class="streak caps">
+						<img src="/assets/profile/streak-dot.svg" width="7" height="7" alt="">
+						<span></span>
+					</p>
+				</div>
+
+				<dl class="summary">
+					<div><dt>avg wpm</dt><dd class="avg-wpm"></dd></div>
+					<div><dt>best wpm</dt><dd class="best-wpm"></dd></div>
+					<div><dt>accuracy</dt><dd class="accuracy"></dd></div>
+				</dl>
+
+				<button type="button" class="outline edit-profile">Edit profile</button>
+
+				<div class="account">
+					<div>
+						<p class="caps">Email</p>
+						<p class="email"></p>
+					</div>
+					<button type="button" class="text-link delete-account">Delete account</button>
+				</div>
+			</section>
+
+			<section class="panel preferences">
+				<h2 class="section-title">Preferences</h2>
+
+				<div class="layout-row">
+					<span>Keyboard layout</span>
+					<img class="leader" src="/assets/profile/leader-line.svg" width="103" height="1" alt="">
+					<button type="button" class="layout"></button>
+				</div>
+
+				<ul class="toggles"></ul>
+			</section>
+		</div>
+
+		<div class="profile-column right">
+			<section class="panel your-stats">
+				<header>
+					<h2 class="section-title">Your stats</h2>
+					<p class="caps">last 30 days</p>
+				</header>
+
+				<div class="glance">
+					<div class="most-missed">
+						<p class="caps">Most struck in error</p>
+						<ul class="missed-keys"></ul>
+					</div>
+
+					<div class="totals">
+						<p><strong class="time-at-desk"></strong><span class="caps">at the desk</span></p>
+						<p><strong class="stars"></strong><span class="caps">stars stamped</span></p>
+					</div>
+				</div>
+
+				<a class="button" href="/stats">Check full stats in the ledger&nbsp;&nbsp;→</a>
+			</section>
+
+			<section class="panel my-packs">
+				<header>
+					<h2 class="section-title">My packs</h2>
+					<p class="caps pack-count"></p>
+				</header>
+
+				<ul class="pack-grid"></ul>
+
+				<div class="pagination">
+					<p class="caps page-info"></p>
+					<div class="pages"></div>
+				</div>
+			</section>
+		</div>
+	</div>
+</div>
