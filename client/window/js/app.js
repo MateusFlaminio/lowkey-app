@@ -1,6 +1,7 @@
 const routes = {
-	'/': { view: 'contents', needsLogin: true },
+	'/': { view: 'contents', script: 'contents', needsLogin: true },
 	'/exercise': { view: 'test', script: 'test', needsLogin: true },
+	'/packs': { view: 'packs', script: 'packs', needsLogin: true },
 	'/stats': { view: 'stats', needsLogin: true },
 	'/profile': { view: 'profile', script: 'profile', needsLogin: true },
 	'/login': { view: 'login', script: 'auth', guestOnly: true },

@@ -1,7 +1,18 @@
-import { getRandomText } from '../data.js'
 import { createKeyboard } from '../keyboard.js'
 
-export function setup(container) {
+// /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
+async function fetchText() {
+	const params = new URLSearchParams(location.search)
+	const pack = params.get('pack')
+
+	if (pack) {
+		return api.getText(pack, params.get('mode') ?? 'text')
+	}
+
+	return api.getLevelText(params.get('level') ?? '1')
+}
+
+export function setup(container, navigate) {
 	const textElement = container.querySelector('.typing-text')
 	const hintElement = container.querySelector('.typing-hint')
 	const wpmElement = container.querySelector('.wpm')
@@ -13,12 +24,30 @@ export function setup(container) {
 	let state
 	let timer = null
 
-	function reset() {
+	async function reset() {
 		clearInterval(timer)
 		timer = null
+		state = null
+
+		textElement.replaceChildren()
+		hintElement.textContent = 'Loading text...'
+
+		const { status, data } = await fetchText()
+
+		if (status === 401) {
+			localStorage.removeItem('token')
+			return navigate('/login')
+		}
+
+		if (!textElement.isConnected) return
+
+		if (status !== 200) {
+			hintElement.textContent = data.error
+			return
+		}
 
 		state = {
-			text: getRandomText(),
+			text: data.content,
 			typed: '',
 			keystrokes: 0,
 			mistakes: 0,
@@ -45,7 +74,7 @@ export function setup(container) {
 		}
 
 		if (event.ctrlKey || event.metaKey || event.altKey) return
-		if (state.endTime) return
+		if (!state || state.endTime) return
 
 		if (event.key.length !== 1) return
 		event.preventDefault()
