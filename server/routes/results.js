@@ -29,6 +29,12 @@ async function saveResult(message, response) {
 	}
 
 	const { durationMs, keystrokes, mistakes, correctChars } = body
+	const timeLimit = source.level?.timeLimit
+
+	if (timeLimit && durationMs > timeLimit * 1000) {
+		return sendJSON(response, 400, { error: `This level ends after ${timeLimit} seconds` })
+	}
+
 	const result = {
 		userId: user._id,
 		...source.fields,
@@ -80,7 +86,7 @@ async function listLevels(message, response) {
 	}
 
 	const levels = await levelsCollection
-		.find({}, { projection: { _id: 0, level: 1, name: 1, wordCount: 1, goals: 1 } })
+		.find({}, { projection: { _id: 0, level: 1, name: 1, wordCount: 1, goals: 1, timeLimit: 1 } })
 		.sort({ level: 1 })
 		.toArray()
 

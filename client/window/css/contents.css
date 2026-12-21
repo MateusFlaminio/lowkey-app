@@ -23,7 +23,8 @@
 		text-decoration: none;
 	}
 
-	.level-best {
+	.level-best,
+	.level-timed {
 		color: var(--color-ink-soft);
 		font-size: 0.75rem;
 	}

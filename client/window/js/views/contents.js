@@ -1,3 +1,5 @@
+import { formatTime } from '../format.js'
+
 export async function setup(container, navigate) {
 	const packForm = container.querySelector('.pack-form')
 
@@ -34,13 +36,21 @@ async function showLevels(container, navigate) {
 	listElement.replaceChildren(...data.map(level => createLevelItem(template, level)))
 }
 
-function createLevelItem(template, { level, goals = [], completed, bestWpm, bestAccuracy, bestStars = 0 }) {
+function createLevelItem(template, { level, goals = [], timeLimit, completed, bestWpm, bestAccuracy, bestStars = 0 }) {
 	const item = template.content.cloneNode(true)
 	const link = item.querySelector('.level-number')
 
 	link.textContent = level
 	link.href = `/exercise?${new URLSearchParams({ level })}`
 	item.querySelector('.level').classList.toggle('completed', completed)
+
+	const timed = item.querySelector('.level-timed')
+	if (timeLimit) {
+		timed.textContent = `⏱ ${formatTime(timeLimit * 1000)}`
+	}
+	else {
+		timed.remove()
+	}
 
 	const best = item.querySelector('.level-best')
 	if (completed) {
