@@ -40,10 +40,14 @@ async function seed() {
 		}
 	}
 
-	for (const { level, content, goals } of levels) {
+	for (const { level, content, goals, timeLimit } of levels) {
+		const fields = { content, goals, wordCount: content.split(/\s+/).length }
+
 		await db.collection('levels').updateOne(
 			{ level },
-			{ $set: { content, goals, wordCount: content.split(/\s+/).length } },
+			timeLimit
+				? { $set: { ...fields, timeLimit } }
+				: { $set: fields, $unset: { timeLimit: '' } },
 			{ upsert: true }
 		)
 	}
