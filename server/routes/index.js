@@ -2,6 +2,7 @@ const health = require('./health')
 const auth = require('./auth')
 const drills = require('./drills')
 const packs = require('./packs')
+const texts = require('./texts')
 
 // each key is "METHOD /path"
 module.exports = {
@@ -16,5 +17,7 @@ module.exports = {
 	'GET /api/packs/:id': packs.getPack,
 	'PUT /api/packs/:id': packs.updatePack,
 	'DELETE /api/packs/:id': packs.deletePack,
-	'POST /api/packs/:id/fork': packs.forkPack
+	'POST /api/packs/:id/fork': packs.forkPack,
+	'GET /api/texts': texts.getText,
+	'GET /api/texts/level': texts.getLevelText
 }
