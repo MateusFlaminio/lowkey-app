@@ -20,12 +20,25 @@ async function listPacks(message, response) {
 		{ $lookup: { from: 'users', localField: 'ownerId', foreignField: '_id', as: 'owner' } },
 		{ $lookup: { from: 'texts', localField: '_id', foreignField: 'packId', as: 'texts' } },
 		{
+			$lookup: {
+				from: 'packs',
+				let: { forkOf: '$forkOf' },
+				pipeline: [
+					{ $match: { $expr: { $eq: ['$_id', '$$forkOf'] }, $or: [{ isPublic: true }, { ownerId: user._id }] } },
+					{ $project: { name: 1 } }
+				],
+				as: 'original'
+			}
+		},
+		{
 			$project: {
 				name: 1,
 				language: 1,
 				isPublic: 1,
 				forkOf: 1,
+				forkOfName: { $first: '$original.name' },
 				ownerId: 1,
+				ownerName: { $first: '$owner.name' },
 				ownerUsername: { $first: '$owner.username' },
 				textCount: { $size: '$texts' }
 			}
@@ -220,5 +233,6 @@ module.exports = {
 	createPack,
 	updatePack,
 	deletePack,
-	forkPack
+	forkPack,
+	findVisiblePack
 }
