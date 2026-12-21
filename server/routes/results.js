@@ -31,7 +31,7 @@ async function saveResult(message, response) {
 	const { durationMs, keystrokes, mistakes, correctChars } = body
 	const result = {
 		userId: user._id,
-		...source,
+		...source.fields,
 		durationMs,
 		keystrokes,
 		mistakes,
@@ -40,9 +40,36 @@ async function saveResult(message, response) {
 		createdAt: new Date()
 	}
 
+	if (!source.level) {
+		await resultsCollection.insertOne(result)
+		return sendJSON(response, 201, result)
+	}
+
+	const goals = source.level.goals ?? []
+	const goalsMet = goals.map(({ stat, min }) => result[stat] >= min)
+	result.stars = goalsMet.filter(Boolean).length
+
+	const [previous] = await resultsCollection
+		.find({ userId: user._id, source: 'level', level: result.level })
+		.sort({ wpm: -1 })
+		.limit(1)
+		.toArray()
+
+	const next = await levelsCollection.findOne(
+		{ level: { $gt: result.level } },
+		{ sort: { level: 1 }, projection: { level: 1 } }
+	)
+
 	await resultsCollection.insertOne(result)
 
-	return sendJSON(response, 201, result)
+	return sendJSON(response, 201, {
+		...result,
+		name: source.level.name ?? null,
+		goals,
+		goalsMet,
+		newBest: previous !== undefined && result.wpm > previous.wpm,
+		nextLevel: next?.level ?? null
+	})
 }
 
 async function listLevels(message, response) {
@@ -53,13 +80,21 @@ async function listLevels(message, response) {
 	}
 
 	const levels = await levelsCollection
-		.find({}, { projection: { _id: 0, level: 1, wordCount: 1 } })
+		.find({}, { projection: { _id: 0, level: 1, name: 1, wordCount: 1, goals: 1 } })
 		.sort({ level: 1 })
 		.toArray()
 
 	const best = await resultsCollection.aggregate([
 		{ $match: { userId: user._id, source: 'level' } },
-		{ $group: { _id: '$level', bestWpm: { $max: '$wpm' }, bestAccuracy: { $max: '$accuracy' }, attempts: { $sum: 1 } } }
+		{
+			$group: {
+				_id: '$level',
+				bestWpm: { $max: '$wpm' },
+				bestAccuracy: { $max: '$accuracy' },
+				bestStars: { $max: '$stars' },
+				attempts: { $sum: 1 }
+			}
+		}
 	]).toArray()
 
 	const bestByLevel = new Map(best.map(({ _id, ...stats }) => [_id, stats]))
@@ -94,12 +129,12 @@ async function getSummary(message, response) {
 	]).toArray()
 
 	const levelsCompleted = (await resultsCollection.distinct('level', { userId: user._id, source: 'level' })).length
+	const stars = await countStars(user._id)
 
 	if (!totals) {
-		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted })
+		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted, ...stars })
 	}
 
-	// accuracy over every keystroke, so long tests weigh more than short ones
 	const accuracy = totals.keystrokes > 0
 		? Math.round((totals.keystrokes - totals.mistakes) / totals.keystrokes * 100)
 		: 0
@@ -110,8 +145,23 @@ async function getSummary(message, response) {
 		bestWpm: totals.bestWpm,
 		accuracy,
 		durationMs: totals.durationMs,
-		levelsCompleted
+		levelsCompleted,
+		...stars
 	})
+}
+
+async function countStars(userId) {
+	const [earned] = await resultsCollection.aggregate([
+		{ $match: { userId, source: 'level' } },
+		{ $group: { _id: '$level', stars: { $max: '$stars' } } },
+		{ $group: { _id: null, stars: { $sum: '$stars' } } }
+	]).toArray()
+
+	const [possible] = await levelsCollection.aggregate([
+		{ $group: { _id: null, stars: { $sum: { $size: { $ifNull: ['$goals', []] } } } } }
+	]).toArray()
+
+	return { stars: earned?.stars ?? 0, maxStars: possible?.stars ?? 0 }
 }
 
 async function findSource({ level, pack, mode = 'text' }, user) {
@@ -120,11 +170,13 @@ async function findSource({ level, pack, mode = 'text' }, user) {
 			return { status: 400, error: 'Level must be a positive whole number' }
 		}
 
-		if (!await levelsCollection.findOne({ level })) {
+		const levelDocument = await levelsCollection.findOne({ level })
+
+		if (!levelDocument) {
 			return { status: 404, error: 'Level not found' }
 		}
 
-		return { source: 'level', level }
+		return { fields: { source: 'level', level }, level: levelDocument }
 	}
 
 	if (pack !== undefined) {
@@ -138,7 +190,7 @@ async function findSource({ level, pack, mode = 'text' }, user) {
 			return { status: 404, error: 'Pack not found' }
 		}
 
-		return { source: 'pack', packId: visiblePack._id, mode }
+		return { fields: { source: 'pack', packId: visiblePack._id, mode } }
 	}
 
 	return { status: 400, error: 'A result needs a level or a pack' }

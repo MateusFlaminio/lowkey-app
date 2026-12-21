@@ -40,10 +40,10 @@ async function seed() {
 		}
 	}
 
-	for (const { level, content } of levels) {
+	for (const { level, content, goals } of levels) {
 		await db.collection('levels').updateOne(
 			{ level },
-			{ $set: { content, wordCount: content.split(/\s+/).length } },
+			{ $set: { content, goals, wordCount: content.split(/\s+/).length } },
 			{ upsert: true }
 		)
 	}

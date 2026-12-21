@@ -1,5 +1,6 @@
 import { createKeyboard } from '../keyboard.js'
 import { formatTime } from '../format.js'
+import { showReport } from '../report.js'
 
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
 function getSource() {
@@ -26,6 +27,7 @@ export function setup(container, navigate) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const reportDialog = container.querySelector('.report')
 	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
 	const source = getSource()
@@ -59,6 +61,7 @@ export function setup(container, navigate) {
 			typed: '',
 			keystrokes: 0,
 			mistakes: 0,
+			missed: new Map(),
 			startTime: null,
 			endTime: null
 		}
@@ -98,7 +101,10 @@ export function setup(container, navigate) {
 
 		const expected = state.text[state.typed.length]
 		state.keystrokes++
-		if (event.key !== expected) state.mistakes++
+		if (event.key !== expected) {
+			state.mistakes++
+			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
+		}
 		keyboard.press(event.key, event.key === expected)
 
 		state.typed += event.key
@@ -136,9 +142,13 @@ export function setup(container, navigate) {
 			return
 		}
 
-		hintElement.textContent = source.level
-			? `Level ${source.level} complete! Result saved.`
-			: 'Done! Result saved. Press Restart to try another text.'
+		if (source.level) {
+			hintElement.textContent = `Level ${source.level} complete! Result saved.`
+			showReport(reportDialog, data, finished.missed, reset)
+			return
+		}
+
+		hintElement.textContent = 'Done! Result saved. Press Restart to try another text.'
 	}
 
 	function countCorrect() {

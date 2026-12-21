@@ -12,9 +12,7 @@ const profile = {
 		{ key: ';', rate: 14 },
 		{ key: "'", rate: 12 },
 		{ key: 'P', rate: 9 }
-	],
-	stars: 17,
-	maxStars: 45
+	]
 }
 
 const packs = [
@@ -49,7 +47,6 @@ export async function setup(container, navigate) {
 	renderPreferences($('.toggles'))
 	renderMissedKeys($('.missed-keys'))
 
-	$('.stars').textContent = `${profile.stars} / ${profile.maxStars} ★`
 
 	$('.pack-count').textContent = `${packs.length} packs`
 	renderPacks(container, navigate, 1)
@@ -81,7 +78,7 @@ function memberSince(id) {
 	return created.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 }
 
-function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs }) {
+function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs, stars, maxStars }) {
 	$('.avg-wpm').textContent = tests > 0 ? avgWpm : '–'
 	$('.best-wpm').textContent = tests > 0 ? bestWpm : '–'
 	$('.accuracy').textContent = tests > 0 ? `${accuracy}%` : '–'
@@ -89,6 +86,7 @@ function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs }) {
 	const totalMinutes = Math.floor(durationMs / 60000)
 	const minutes = String(totalMinutes % 60).padStart(2, '0')
 	$('.time-at-desk').textContent = `${Math.floor(totalMinutes / 60)}h ${minutes}`
+	$('.stars').textContent = `${stars} / ${maxStars} ★`
 }
 
 function renderLayout(button) {

@@ -39,3 +39,44 @@
 		<div class="keyboard"></div>
 	</div>
 </div>
+
+<dialog class="report" aria-labelledby="report-title">
+	<div class="report-card">
+		<div class="report-inner">
+			<p class="report-kicker">Report of progress</p>
+			<p class="report-stamp">New personal best</p>
+
+			<div class="report-stars" role="img"></div>
+
+			<h2 id="report-title">Level complete</h2>
+			<p class="report-subtitle"></p>
+
+			<dl class="stat-strip">
+				<div>
+					<dt>Words / min</dt>
+					<dd class="report-wpm"></dd>
+				</div>
+				<div>
+					<dt>Accuracy</dt>
+					<dd class="report-accuracy"></dd>
+				</div>
+				<div>
+					<dt>Time</dt>
+					<dd class="report-time"></dd>
+				</div>
+			</dl>
+
+			<ul class="report-goals"></ul>
+
+			<div class="report-missed">
+				<p>Most struck in error</p>
+				<ul class="report-missed-keys"></ul>
+			</div>
+
+			<div class="report-actions">
+				<button type="button" class="report-retype">Retype</button>
+				<a class="button report-next"></a>
+			</div>
+		</div>
+	</div>
+</dialog>

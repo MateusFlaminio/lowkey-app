@@ -34,7 +34,7 @@ async function showLevels(container, navigate) {
 	listElement.replaceChildren(...data.map(level => createLevelItem(template, level)))
 }
 
-function createLevelItem(template, { level, completed, bestWpm, bestAccuracy }) {
+function createLevelItem(template, { level, goals = [], completed, bestWpm, bestAccuracy, bestStars = 0 }) {
 	const item = template.content.cloneNode(true)
 	const link = item.querySelector('.level-number')
 
@@ -44,7 +44,8 @@ function createLevelItem(template, { level, completed, bestWpm, bestAccuracy }) 
 
 	const best = item.querySelector('.level-best')
 	if (completed) {
-		best.textContent = `${bestWpm} wpm · ${bestAccuracy}%`
+		const stars = '★'.repeat(bestStars) + '☆'.repeat(Math.max(goals.length - bestStars, 0))
+		best.textContent = `${stars} ${bestWpm} wpm · ${bestAccuracy}%`.trim()
 		link.ariaLabel = `Level ${level}, completed`
 	}
 	else {
