@@ -1,8 +1,10 @@
 const { client, db } = require('./db')
 const { hashPassword } = require('./utils')
-const { password, users, packs, levels } = require('./seed-data.json')
+const { password, users, writers, packs, levels } = require('./seed-data.json')
 
 const demoPassword = process.env.SEED_PASSWORD || password
+const DAY_MS = 24 * 60 * 60 * 1000
+const HISTORY_DAYS = 75
 
 async function seed() {
 	await db.collection('users').createIndex({ username: 1 }, { unique: true }, undefined)
@@ -55,7 +57,66 @@ async function seed() {
 		)
 	}
 
+	await seedWriters(Object.values(packIds))
+
 	console.log('Database seeded!')
+}
+
+// leaderboard writers: same names every time, runs regenerated relative to today
+async function seedWriters(packIds) {
+	const random = seededRandom(2026)
+	const now = Date.now()
+	const runs = []
+
+	for (const { name, username, wpm } of writers) {
+		const userId = await findOrInsert('users', { username }, { name, ...hashPassword(demoPassword), friends: [] })
+		const count = 3 + Math.floor(random() * 6)
+
+		for (let index = 0; index < count; index++) {
+			// a third of the runs land in the last week, the rest over the past couple of months
+			const daysAgo = random() < 0.35 ? random() * 6 : random() * HISTORY_DAYS
+			runs.push(createRun(userId, packIds[Math.floor(random() * packIds.length)], wpm, new Date(now - daysAgo * DAY_MS), random))
+		}
+	}
+
+	const userIds = [...new Set(runs.map(run => run.userId))]
+	await db.collection('results').deleteMany({ userId: { $in: userIds }, seeded: true })
+	await db.collection('results').insertMany(runs)
+
+	console.log(`Seeded ${writers.length} leaderboard writers with ${runs.length} runs`)
+}
+
+function createRun(userId, packId, baseWpm, createdAt, random) {
+	const durationMs = Math.round((30 + random() * 60) * 1000)
+	const targetWpm = baseWpm * (0.82 + random() * 0.24)
+	// about one run in eight falls under 90% accuracy and should not count on the board
+	const accuracy = random() < 0.12 ? 0.8 + random() * 0.09 : 0.91 + random() * 0.085
+
+	const correctChars = Math.round(targetWpm * 5 * durationMs / 60000)
+	const mistakes = Math.round(correctChars * (1 - accuracy) / accuracy)
+	const keystrokes = correctChars + mistakes
+
+	return {
+		userId,
+		source: 'pack',
+		packId,
+		mode: 'text',
+		durationMs,
+		keystrokes,
+		mistakes,
+		correctChars,
+		wpm: Math.round(correctChars / 5 / (durationMs / 60000)),
+		accuracy: Math.round((keystrokes - mistakes) / keystrokes * 100),
+		createdAt,
+		seeded: true
+	}
+}
+
+function seededRandom(seed) {
+	return () => {
+		seed = (seed * 1664525 + 1013904223) % 4294967296
+		return seed / 4294967296
+	}
 }
 
 async function findOrInsert(collection, filter, data) {
