@@ -109,7 +109,6 @@ function showMap(container, levels) {
 	}
 }
 
-// one unbroken path, so the ribbon can be drawn along it from start to end
 function joinRoute(segments) {
 	return segments.map((segment, index) => index === 0 ? segment : segment.replace(/^M[^C]*/, '')).join('')
 }

@@ -143,7 +143,6 @@ function render($, board, goTo) {
 
 	$('.writer-count').textContent = `${total.toLocaleString('en-GB')} ${total === 1 ? 'writer' : 'writers'}`
 
-	// paging through the standings keeps the same podium, so it does not rise again
 	const podiumElement = $('.podium')
 	const podiumKey = JSON.stringify(podium)
 	if (podiumElement.dataset.key !== podiumKey) {

@@ -37,7 +37,6 @@ const fingerKeys = {
 
 const fingers = new Map(Object.entries(fingerKeys).flatMap(([finger, keys]) => keys.map(key => [key, finger])))
 
-// how long a struck key keeps its state, matching its strike animation in css/animations.css
 const PRESS_DURATION = 180
 const MISS_DURATION = 300
 

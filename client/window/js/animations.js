@@ -1,5 +1,3 @@
-// restarts a one-shot animation from css/animations.css, even while the previous run is still playing;
-// the class stays on afterwards, the animations end on the element's resting look
 export function replay(element, className) {
 	if (!element) return
 
@@ -8,7 +6,6 @@ export function replay(element, className) {
 	element.classList.add(className)
 }
 
-// wraps each character of the element's text in a span so the letter can be typed in, one character after another
 export function typeIn(element, durationMs) {
 	const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
 		acceptNode: node => node.parentElement.closest('.stamp') || !node.textContent.trim()

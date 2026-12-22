@@ -56,7 +56,6 @@
 	}
 }
 
-/* the bell at the end of a line, popped in by css/animations.css */
 .ding {
 	position: absolute;
 	right: 56px;

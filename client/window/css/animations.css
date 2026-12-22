@@ -1,25 +1,10 @@
-/*
- * Motion from the Figma file (Motion 01-18 frames). The Figma demos loop;
- * here each one plays once, when its screen or event shows it.
- * Everything sits behind prefers-reduced-motion, so the static layout is the fallback.
- */
-
 :root {
-	/* springs exported by Figma: bouncy for stamps and drops, quick for keys and ticks, gentle for cards */
 	--spring-bouncy: linear(0, 0.0985, 0.342, 0.6483, 0.9442, 1.1767, 1.3179, 1.364, 1.3302, 1.2427, 1.1314, 1.0233, 0.9377, 0.8853, 0.8675, 0.8791, 0.9105, 0.9509, 0.9904, 1.0219, 1.0414, 1.0482, 1.0443, 1.033, 1.0183, 1.0039, 0.9923, 0.9851, 0.9825, 0.9838, 0.9878, 0.9932, 0.9984, 1.0027, 1.0054, 1.0064, 1.0059, 1.0045, 1.0025, 1.0006, 0.9991, 0.9981, 0.9977, 0.9978, 0.9983, 0.9991, 0.9998, 1.0003, 1.0007, 1.0008, 1.0008);
 	--spring-quick: linear(0, 0.03, 0.1077, 0.2165, 0.342, 0.4728, 0.6001, 0.7175, 0.8208, 0.9077, 0.9776, 1.0307, 1.0684, 1.0925, 1.1051, 1.1084, 1.1047, 1.096, 1.084, 1.0703, 1.0561, 1.0424, 1.0297, 1.0187, 1.0094, 1.0019, 0.9963, 0.9923, 0.9898, 0.9885, 0.9882, 0.9887, 0.9897, 0.991, 0.9925, 0.994, 0.9955, 0.9969, 0.9981, 0.9991, 0.9998, 1.0004, 1.0009, 1.0011, 1.0012, 1.0013, 1.0012, 1.0011, 1.001, 1.0008, 1.0006);
 	--spring-gentle: linear(0, 0.0188, 0.0679, 0.1374, 0.2195, 0.308, 0.3978, 0.4856, 0.5686, 0.6452, 0.7142, 0.7753, 0.8283, 0.8735, 0.9113, 0.9423, 0.9671, 0.9866, 1.0014, 1.0123, 1.0198, 1.0247, 1.0274, 1.0283, 1.0281, 1.0268, 1.025, 1.0227, 1.0202, 1.0177, 1.0152, 1.0128, 1.0106, 1.0085, 1.0068, 1.0052, 1.0039, 1.0028, 1.0018, 1.0011, 1.0005, 1, 0.9997, 0.9995, 0.9993, 0.9992, 0.9992, 0.9992, 0.9992, 0.9993, 0.9993);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-
-	/* ---------- shared ---------- */
-
-	/*
-	 * rubber stamp: lands big and faint with ease-in, overshoots to 0.92, springs back to 1.
-	 * each stamp sets --stamp-base (its resting transform), --stamp-size, --stamp-tilt,
-	 * --stamp-ink (resting opacity), --slam, --settle and --delay
-	 */
 	.letter.typing .stamp,
 	.report[open] .report-stamp,
 	.leaderboard .champion {
@@ -28,14 +13,9 @@
 			stamp-settle var(--settle) var(--spring-bouncy) calc(var(--delay) + var(--slam)) forwards;
 	}
 
-	/* ---------- Motion 01 · the letter types itself (sign in, create account) ---------- */
-
-	/* auth.js wraps every character in a .ch span with its --i, and sets --step on the letter */
 	.letter.typing .ch {
 		animation: fade-in var(--step) linear calc(var(--i) * var(--step)) both;
 	}
-
-	/* ---------- Motion 02 · rubber stamp slam, after the letter finishes ---------- */
 
 	.letter.typing .stamp {
 		--stamp-size: 2.2;
@@ -46,8 +26,6 @@
 		--delay: var(--type-duration);
 	}
 
-	/* ---------- Motion 03 · checkbox strike ---------- */
-
 	input[type='checkbox']:checked::before {
 		animation:
 			strike-pop 0.15s ease-out both,
@@ -55,9 +33,6 @@
 			strike-turn 0.4s var(--spring-quick) both;
 	}
 
-	/* ---------- Motion 08 · errata bars fill with red ink (stats ledger) ---------- */
-
-	/* stats.js sets --i (row) and --ratio (bar length, 0-1): bigger errors fill for longer */
 	.error-list .fill {
 		animation: ink-fill calc(0.6s + 0.3s * var(--ratio, 1)) ease-in-out calc(0.2s + var(--i, 0) * 80ms) both;
 	}
@@ -66,9 +41,6 @@
 		animation: fade-in 0.3s ease-out calc(0.7s + var(--i, 0) * 80ms) both;
 	}
 
-	/* ---------- Motion 09 · the ribbon draws the road (levels map) ---------- */
-
-	/* chapters.js adds .drawn once the paths are set; the ribbon paths carry pathLength="1" */
 	.map-route.drawn :is(.route-ribbon-black, .route-ribbon-red) {
 		animation: ribbon-draw 1.4s ease-in-out 0.2s both;
 	}
@@ -76,8 +48,6 @@
 	.map-route.drawn .route-pencil {
 		animation: fade-in 0.6s ease-out 1.5s both;
 	}
-
-	/* ---------- Motion 10 · "you are here" pin drops in ---------- */
 
 	.you-are-here {
 		animation:
@@ -89,9 +59,6 @@
 		animation: ring-in 0.4s ease-out 0.6s both;
 	}
 
-	/* ---------- Motion 11 · key strike ---------- */
-
-	/* the colour a struck key fades back to */
 	.keyboard .key {
 		--key-rest: var(--color-machine-key);
 
@@ -108,8 +75,6 @@
 		--key-ink: var(--color-brass);
 	}
 
-	/* ---------- Motion 12 · the carriage (bell and idle caret) ---------- */
-
 	.typing-text span.current {
 		animation: caret-blink 1.06s step-end 0.5s infinite;
 	}
@@ -119,8 +84,6 @@
 			ding-pop 0.3s var(--spring-bouncy) both,
 			ding-fade 0.7s both;
 	}
-
-	/* ---------- Motion 13 · paper shake + red flash (wrong key) ---------- */
 
 	.keyboard .key.missed {
 		animation:
@@ -134,13 +97,10 @@
 		animation: paper-shake 0.38s both;
 	}
 
-	/* ---------- Motion 15 · report card rises, stars stamp in ---------- */
-
 	.report[open] .report-card {
 		animation: card-rise 0.5s var(--spring-gentle) 0.1s both;
 	}
 
-	/* report.js sets --i on each star, 150ms apart; a star not earned just appears, faint */
 	.report[open] .report-stars img {
 		--star-delay: calc(0.75s + var(--i, 0) * 150ms);
 
@@ -155,8 +115,6 @@
 		}
 	}
 
-	/* ---------- Motion 16 · "new personal best" stamp ---------- */
-
 	.report[open] .report-stamp {
 		--stamp-base: rotate(12deg);
 		--stamp-size: 2.4;
@@ -166,14 +124,11 @@
 		--delay: 1.2s;
 	}
 
-	/* the card gives a little under the stamp */
 	.report[open] .report-inner:has(> .report-stamp:not([hidden])) {
 		animation:
 			card-thud 40ms ease-out 1.4s both,
 			card-recoil 160ms var(--spring-quick) 1.44s forwards;
 	}
-
-	/* ---------- Motion 18 · podium rises: third, second, first, then the champion stamp ---------- */
 
 	.podium .place {
 		animation: podium-rise 0.5s var(--spring-gentle) var(--rise-delay) both;
@@ -203,8 +158,6 @@
 		--delay: 1s;
 	}
 }
-
-/* ---------- keyframes ---------- */
 
 @keyframes fade-in {
 	from {
