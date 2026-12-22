@@ -6,7 +6,19 @@ A typing trainer that learns your struggles.
 
 ## Description
 
-<!-- TODO: project description -->
+LowKey is a desktop typing trainer built with Electron, a Node.js server (native `http`) and MongoDB. It records the keys and letter pairs you miss, and builds practice drills from them.
+
+- **Chapters:** fifteen levels, from the home row to longer texts, some of them timed, with up to three stars each
+- **Drills:** practice text built from your weakest keys and letter pairs
+- **Text packs:** create, share and fork packs in English or Portuguese, where accented letters count as keys
+- **Ghost races:** race a replay of your own run or of another writer's
+- **Stats:** speed and accuracy over time, keyboard heatmap and most common slips
+- **Leaderboards:** weekly, monthly and all time, global or per pack
+- **Accounts and preferences:** typewriter sounds, finger hints and background music
+
+![Chapter map](docs/chapters.png)
+
+![Typing test](docs/typing.png)
 
 ## Running the Electron app
 
@@ -54,12 +66,57 @@ The seed script creates the users `demo` and `ana` (password `lowkey123` for bot
 
 ## API
 
-<!-- TODO: describe API endpoints and usage -->
+The live server is at <http://10.17.0.223:3000>, reachable from inside the department's network ([health check](http://10.17.0.223:3000/api/health)).
+
+Request and response bodies are JSON. Register or log in to get a token, and send it as `Authorization: Bearer <token>` on every endpoint with "Yes" in the Auth column. Errors are returned as `{ "error": "message" }`.
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | :---: | --- |
+| GET | `/api/health` | No | Check that the server is up |
+| POST | `/api/auth/register` | No | Create an account from `{ name, username, password }`, returns `{ token, user }` |
+| POST | `/api/auth/login` | No | Log in with `{ username, password }`, returns `{ token, user }` |
+| POST | `/api/auth/logout` | Yes | End the current session |
+| GET | `/api/auth/me` | Yes | The logged in user |
+| GET | `/api/packs` | Yes | Public packs and your own |
+| POST | `/api/packs` | Yes | Create a pack from `{ name, language, isPublic, texts }`, where `language` is `en` or `pt` and `texts` is a list of strings |
+| GET | `/api/packs/:id` | Yes | A pack and its texts |
+| PUT | `/api/packs/:id` | Yes | Edit one of your packs, same body as create |
+| DELETE | `/api/packs/:id` | Yes | Delete one of your packs |
+| POST | `/api/packs/:id/fork` | Yes | Copy a pack into a private one of your own |
+| GET | `/api/texts?pack=&mode=` | Yes | A text from a pack: `mode` is `text` (default) or `words` (random words) |
+| GET | `/api/texts/level?level=` | Yes | The text of an unlocked level |
+| GET | `/api/levels` | Yes | All levels, with your progress on each |
+| POST | `/api/results` | Yes | Save a test (see below) |
+| GET | `/api/results/summary` | Yes | Your totals, stars and day streak |
+| GET | `/api/results/:id` | Yes | One of your results |
+| GET | `/api/drills?language=` | Yes | A practice text built from your weakest keys and pairs |
+| GET | `/api/keystats?limit=` | Yes | Your most missed keys, letter pairs and slips (`limit` 1 to 50, default 5) |
+| GET | `/api/stats?range=&timeZone=` | Yes | Progress data for the stats page: `range` is `week` (default) or `all` |
+| GET | `/api/leaderboard?range=&page=&timeZone=&pack=` | Yes | Ranking by best run: `range` is `week` (default), `month` or `all`, `pack` is optional |
+| GET | `/api/leaderboard/packs` | Yes | The most raced packs, to pick a leaderboard |
+| GET | `/api/races?level=` or `?pack=` | Yes | The default run to race on a level or pack |
+| GET | `/api/races/:id` | Yes | A recorded run and the other runs on the same text |
+
+The body of `POST /api/results` takes:
+
+- `durationMs`, `keystrokes`, `mistakes`, `correctChars`: whole numbers, from which the server computes WPM and accuracy
+- `level`, or `pack` with an optional `mode`: where the text came from
+- `keyStats` (optional): `{ keys, pairs, slips }`, the hits and misses of the test
+- `replay` and `text` (optional): the keystrokes with their timings and the text typed, so the run can be raced
+- `ghostId` (optional): the run that was raced against
 
 ## Contributions
 
 Guilherme Gonçalves:
-<!-- TODO: add entry for each task done -->
+- Typing test screen, typewriter and on-screen keyboard
+- Text pack browsing and texts endpoint
+- Saving results, level goals and completion
+- Chapter map and timed levels
+- Profile page and preferences
+- Per-key stats
+- Stats page
+- Leaderboards, global and per pack
+- Animations, sounds and music
 
 Mateus Flamínio:
 - Database seed script
@@ -68,8 +125,11 @@ Mateus Flamínio:
 - App shell and client router
 - Login and profile views, protected routes
 - Adaptive drills endpoint
+- Drill mode in the app
+- Portuguese keyboard and accented letter input
+- Pack creation, editing, forking and search
+- Result page and history URLs
 - Ghost races: recorded runs, race screen and results
-<!-- TODO: add entry for each task done -->
 
 
 ## Use of generative AI
