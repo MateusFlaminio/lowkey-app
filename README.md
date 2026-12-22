@@ -17,7 +17,7 @@ pnpm install   # only needed the first time
 pnpm start
 ```
 
-By default, the app connects to a server at `http://localhost:3000`. Set the `SERVER_URL` environment variable to use another server.
+By default, the app connects to a server at `http://10.17.0.223:3000`, inside the department's network. Set the `SERVER_URL` environment variable to use another server.
 
 ```bash
 # macOS and Linux
