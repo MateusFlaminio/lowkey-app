@@ -2,6 +2,8 @@ const { client, db } = require('./db')
 const { hashPassword } = require('./utils')
 const { password, users, packs, levels } = require('./seed-data.json')
 
+const demoPassword = process.env.SEED_PASSWORD || password
+
 async function seed() {
 	await db.collection('users').createIndex({ username: 1 }, { unique: true }, undefined)
 	await db.collection('texts').createIndex({ packId: 1 })
@@ -16,7 +18,7 @@ async function seed() {
 		userIds[username] = await findOrInsert(
 			'users',
 			{ username },
-			{ name, ...hashPassword(password), friends: [] }
+			{ name, ...hashPassword(demoPassword), friends: [] }
 		)
 	}
 

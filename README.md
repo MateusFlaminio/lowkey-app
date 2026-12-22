@@ -50,7 +50,7 @@ pnpm seed            # adds the demo data, creates db and collections if they do
 pnpm start
 ```
 
-The seed script creates the users `demo` and `ana` (password `lowkey123` for both), with English and Portuguese text packs.
+The seed script creates the users `demo` and `ana` (password `lowkey123` for both, or `SEED_PASSWORD` if set in `.env`), with English and Portuguese text packs.
 
 ## API
 
