@@ -12,6 +12,7 @@
 
 /* the paper sits in the machine, its bottom tucked behind the bail and platen */
 .sheet {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -53,6 +54,17 @@
 		overflow: hidden;
 		scroll-behavior: smooth;
 	}
+}
+
+.ding {
+	position: absolute;
+	right: 56px;
+	bottom: 48px;
+	color: var(--color-brass);
+	font: italic bold 24px/1 var(--font-serif);
+	rotate: -8deg;
+	opacity: 0;
+	pointer-events: none;
 }
 
 .time.running-out {

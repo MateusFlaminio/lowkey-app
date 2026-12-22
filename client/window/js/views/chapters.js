@@ -91,10 +91,11 @@ function showMap(container, levels) {
 	const currentIndex = states.indexOf('current')
 	const reached = currentIndex === -1 ? levels.length - 1 : currentIndex
 
-	container.querySelector('.route-pencil').setAttribute('d', ROUTE.slice(reached + 1).join(''))
+	container.querySelector('.route-pencil').setAttribute('d', joinRoute(ROUTE.slice(reached + 1)))
 	for (const ribbon of container.querySelectorAll('.route-ribbon-black, .route-ribbon-red')) {
-		ribbon.setAttribute('d', ROUTE.slice(0, reached + 1).join(''))
+		ribbon.setAttribute('d', joinRoute(ROUTE.slice(0, reached + 1)))
 	}
+	container.querySelector('.map-route').classList.add('drawn')
 
 	const template = container.querySelector('.stop-template')
 	container.querySelector('.map-stops').replaceChildren(
@@ -106,6 +107,10 @@ function showMap(container, levels) {
 	if (currentIndex !== -1) {
 		showUpNext(container, levels[currentIndex], currentIndex)
 	}
+}
+
+function joinRoute(segments) {
+	return segments.map((segment, index) => index === 0 ? segment : segment.replace(/^M[^C]*/, '')).join('')
 }
 
 function createStop(template, { level, name, goals = [], bestStars = 0, raceable }, index, state) {

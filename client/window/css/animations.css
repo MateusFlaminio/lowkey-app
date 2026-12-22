@@ -1,0 +1,378 @@
+:root {
+	--spring-bouncy: linear(0, 0.0985, 0.342, 0.6483, 0.9442, 1.1767, 1.3179, 1.364, 1.3302, 1.2427, 1.1314, 1.0233, 0.9377, 0.8853, 0.8675, 0.8791, 0.9105, 0.9509, 0.9904, 1.0219, 1.0414, 1.0482, 1.0443, 1.033, 1.0183, 1.0039, 0.9923, 0.9851, 0.9825, 0.9838, 0.9878, 0.9932, 0.9984, 1.0027, 1.0054, 1.0064, 1.0059, 1.0045, 1.0025, 1.0006, 0.9991, 0.9981, 0.9977, 0.9978, 0.9983, 0.9991, 0.9998, 1.0003, 1.0007, 1.0008, 1.0008);
+	--spring-quick: linear(0, 0.03, 0.1077, 0.2165, 0.342, 0.4728, 0.6001, 0.7175, 0.8208, 0.9077, 0.9776, 1.0307, 1.0684, 1.0925, 1.1051, 1.1084, 1.1047, 1.096, 1.084, 1.0703, 1.0561, 1.0424, 1.0297, 1.0187, 1.0094, 1.0019, 0.9963, 0.9923, 0.9898, 0.9885, 0.9882, 0.9887, 0.9897, 0.991, 0.9925, 0.994, 0.9955, 0.9969, 0.9981, 0.9991, 0.9998, 1.0004, 1.0009, 1.0011, 1.0012, 1.0013, 1.0012, 1.0011, 1.001, 1.0008, 1.0006);
+	--spring-gentle: linear(0, 0.0188, 0.0679, 0.1374, 0.2195, 0.308, 0.3978, 0.4856, 0.5686, 0.6452, 0.7142, 0.7753, 0.8283, 0.8735, 0.9113, 0.9423, 0.9671, 0.9866, 1.0014, 1.0123, 1.0198, 1.0247, 1.0274, 1.0283, 1.0281, 1.0268, 1.025, 1.0227, 1.0202, 1.0177, 1.0152, 1.0128, 1.0106, 1.0085, 1.0068, 1.0052, 1.0039, 1.0028, 1.0018, 1.0011, 1.0005, 1, 0.9997, 0.9995, 0.9993, 0.9992, 0.9992, 0.9992, 0.9992, 0.9993, 0.9993);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.letter.typing .stamp,
+	.report[open] .report-stamp,
+	.leaderboard .champion {
+		animation:
+			stamp-slam var(--slam) ease-in var(--delay) both,
+			stamp-settle var(--settle) var(--spring-bouncy) calc(var(--delay) + var(--slam)) forwards;
+	}
+
+	.letter.typing .ch {
+		animation: fade-in var(--step) linear calc(var(--i) * var(--step)) both;
+	}
+
+	.letter.typing .stamp {
+		--stamp-size: 2.2;
+		--stamp-tilt: -14deg;
+		--stamp-ink: 0.82;
+		--slam: 0.2s;
+		--settle: 0.4s;
+		--delay: var(--type-duration);
+	}
+
+	input[type='checkbox']:checked::before {
+		animation:
+			strike-pop 0.15s ease-out both,
+			strike-settle 0.25s var(--spring-quick) 0.15s forwards,
+			strike-turn 0.4s var(--spring-quick) both;
+	}
+
+	.error-list .fill {
+		animation: ink-fill calc(0.6s + 0.3s * var(--ratio, 1)) ease-in-out calc(0.2s + var(--i, 0) * 80ms) both;
+	}
+
+	.error-list .rate {
+		animation: fade-in 0.3s ease-out calc(0.7s + var(--i, 0) * 80ms) both;
+	}
+
+	.map-route.drawn :is(.route-ribbon-black, .route-ribbon-red) {
+		animation: ribbon-draw 1.4s ease-in-out 0.2s both;
+	}
+
+	.map-route.drawn .route-pencil {
+		animation: fade-in 0.6s ease-out 1.5s both;
+	}
+
+	.you-are-here {
+		animation:
+			fade-in 0.1s ease-out 0.3s both,
+			pin-drop 0.45s var(--spring-bouncy) 0.3s both;
+	}
+
+	.stop.current .stop-ring {
+		animation: ring-in 0.4s ease-out 0.6s both;
+	}
+
+	.keyboard .key {
+		--key-rest: var(--color-machine-key);
+
+		&.next {
+			--key-rest: var(--color-sheet);
+		}
+	}
+
+	.keyboard .key.pressed {
+		animation:
+			key-down 60ms ease-out both,
+			key-up 120ms var(--spring-quick) 60ms forwards,
+			key-ink 150ms ease-out forwards;
+		--key-ink: var(--color-brass);
+	}
+
+	.typing-text span.current {
+		animation: caret-blink 1.06s step-end 0.5s infinite;
+	}
+
+	.ding.ring {
+		animation:
+			ding-pop 0.3s var(--spring-bouncy) both,
+			ding-fade 0.7s both;
+	}
+
+	.keyboard .key.missed {
+		animation:
+			key-down 60ms ease-out both,
+			key-up 140ms var(--spring-quick) 60ms forwards,
+			key-ink 280ms ease-out forwards;
+		--key-ink: var(--color-red);
+	}
+
+	.sheet.shake {
+		animation: paper-shake 0.38s both;
+	}
+
+	.report[open] .report-card {
+		animation: card-rise 0.5s var(--spring-gentle) 0.1s both;
+	}
+
+	.report[open] .report-stars img {
+		--star-delay: calc(0.75s + var(--i, 0) * 150ms);
+
+		&.earned {
+			animation:
+				star-turn 0.3s ease-out var(--star-delay) both,
+				star-press 0.3s var(--spring-bouncy) var(--star-delay) both;
+		}
+
+		&.empty {
+			animation: fade-in 1ms var(--star-delay) both;
+		}
+	}
+
+	.report[open] .report-stamp {
+		--stamp-base: rotate(12deg);
+		--stamp-size: 2.4;
+		--stamp-ink: 0.85;
+		--slam: 0.2s;
+		--settle: 0.3s;
+		--delay: 1.2s;
+	}
+
+	.report[open] .report-inner:has(> .report-stamp:not([hidden])) {
+		animation:
+			card-thud 40ms ease-out 1.4s both,
+			card-recoil 160ms var(--spring-quick) 1.44s forwards;
+	}
+
+	.podium .place {
+		animation: podium-rise 0.5s var(--spring-gentle) var(--rise-delay) both;
+
+		&.place-3 {
+			--rise-from: 120px;
+			--rise-delay: 0.2s;
+		}
+
+		&.place-2 {
+			--rise-from: 140px;
+			--rise-delay: 0.32s;
+		}
+
+		&.place-1 {
+			--rise-from: 170px;
+			--rise-delay: 0.44s;
+		}
+	}
+
+	.leaderboard .champion {
+		--stamp-base: translate(-50%, -50%) rotate(4deg);
+		--stamp-size: 2;
+		--stamp-ink: 1;
+		--slam: 0.15s;
+		--settle: 0.3s;
+		--delay: 1s;
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes stamp-slam {
+	from {
+		opacity: 0;
+		transform: var(--stamp-base, translate(0)) rotate(var(--stamp-tilt, 0deg)) scale(var(--stamp-size));
+	}
+
+	to {
+		opacity: var(--stamp-ink);
+		transform: var(--stamp-base, translate(0)) rotate(0deg) scale(0.92);
+	}
+}
+
+@keyframes stamp-settle {
+	from {
+		transform: var(--stamp-base, translate(0)) rotate(0deg) scale(0.92);
+	}
+
+	to {
+		transform: var(--stamp-base, translate(0)) rotate(0deg) scale(1);
+	}
+}
+
+@keyframes strike-pop {
+	from {
+		scale: 0.01;
+	}
+
+	to {
+		scale: 1.35;
+	}
+}
+
+@keyframes strike-settle {
+	from {
+		scale: 1.35;
+	}
+
+	to {
+		scale: 1;
+	}
+}
+
+@keyframes strike-turn {
+	from {
+		rotate: -25deg;
+	}
+}
+
+@keyframes ink-fill {
+	from {
+		width: 1px;
+	}
+}
+
+@keyframes ribbon-draw {
+	from {
+		stroke-dasharray: 0 1;
+		visibility: hidden;
+	}
+
+	to {
+		stroke-dasharray: 1 1;
+	}
+}
+
+@keyframes pin-drop {
+	from {
+		translate: 0 -90px;
+	}
+}
+
+@keyframes ring-in {
+	from {
+		opacity: 0;
+		scale: 0.6;
+	}
+}
+
+@keyframes key-down {
+	from {
+		transform: translateY(0);
+	}
+
+	to {
+		transform: translateY(4px);
+	}
+}
+
+@keyframes key-up {
+	from {
+		transform: translateY(4px);
+	}
+
+	to {
+		transform: translateY(0);
+	}
+}
+
+@keyframes key-ink {
+	from {
+		background-color: var(--key-ink);
+	}
+
+	to {
+		background-color: var(--key-rest);
+	}
+}
+
+@keyframes caret-blink {
+	50% {
+		background-color: transparent;
+	}
+}
+
+@keyframes ding-pop {
+	from {
+		scale: 0.5;
+	}
+
+	to {
+		scale: 1;
+	}
+}
+
+@keyframes ding-fade {
+	0% {
+		opacity: 0;
+		animation-timing-function: ease-out;
+	}
+
+	14.286% {
+		opacity: 1;
+		animation-timing-function: ease-in;
+	}
+
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes paper-shake {
+	0% {
+		translate: 0;
+		animation-timing-function: ease-out;
+	}
+
+	15.789% {
+		translate: -9px;
+		animation-timing-function: ease-in-out;
+	}
+
+	36.842% {
+		translate: 8px;
+		animation-timing-function: ease-in-out;
+	}
+
+	57.895% {
+		translate: -6px;
+		animation-timing-function: ease-in-out;
+	}
+
+	78.947% {
+		translate: 4px;
+		animation-timing-function: ease-out;
+	}
+
+	100% {
+		translate: 0;
+	}
+}
+
+@keyframes card-rise {
+	from {
+		translate: 0 220px;
+	}
+}
+
+@keyframes star-turn {
+	from {
+		rotate: 20deg;
+		visibility: hidden;
+	}
+}
+
+@keyframes star-press {
+	from {
+		scale: 1.8;
+	}
+}
+
+@keyframes card-thud {
+	to {
+		translate: 0 3px;
+	}
+}
+
+@keyframes card-recoil {
+	from {
+		translate: 0 3px;
+	}
+
+	to {
+		translate: 0 0;
+	}
+}
+
+@keyframes podium-rise {
+	from {
+		translate: 0 var(--rise-from);
+	}
+}

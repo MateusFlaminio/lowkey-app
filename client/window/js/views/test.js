@@ -1,4 +1,5 @@
 import { createKeyboard } from '../keyboard.js'
+import { replay } from '../animations.js'
 import { formatTime } from '../format.js'
 import { showReport } from '../report.js'
 import { getPreferences } from '../preferences.js'
@@ -41,6 +42,8 @@ export function setup(container, navigate) {
 	const restartButton = container.querySelector('.restart')
 	const inputElement = container.querySelector('.typing-input')
 	const reportDialog = container.querySelector('.report')
+	const sheetElement = container.querySelector('.sheet')
+	const dingElement = container.querySelector('.ding')
 	const preferences = getPreferences()
 	const keyboard = createKeyboard(container.querySelector('.keyboard'), { hints: preferences.hints })
 
@@ -132,7 +135,9 @@ export function setup(container, navigate) {
 			}, 100)
 		}
 
-		keyboard.press(char, char === state.text[state.typed.length])
+		const correct = char === state.text[state.typed.length]
+		keyboard.press(char, correct)
+		if (!correct) replay(sheetElement, 'shake')
 		if (preferences.clack) playClack()
 
 		const lineTop = textElement.children[state.typed.length]?.offsetTop
@@ -140,7 +145,10 @@ export function setup(container, navigate) {
 		updateText()
 
 		const nextLineTop = textElement.children[state.typed.length]?.offsetTop
-		if (preferences.bell && nextLineTop > lineTop) playBell()
+		if (preferences.bell && nextLineTop > lineTop) {
+			playBell()
+			replay(dingElement, 'ring')
+		}
 
 		if (state.typed.length === state.text.length) finish()
 	}
@@ -188,7 +196,9 @@ export function setup(container, navigate) {
 		}
 
 		if (source.level) {
-			hintElement.textContent = `Level ${source.level} complete! Result saved.`
+			hintElement.textContent = data.stars > 0
+				? `Level ${source.level} complete! Result saved.`
+				: `Level ${source.level} failed. Earn a star to open the next one.`
 			showReport(reportDialog, data, finished.missed, reset)
 			return
 		}

@@ -1,3 +1,5 @@
+import { replay } from './animations.js'
+
 const rows = [
 	[['`', '`'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['0', '0'], ['-', '-'], ['=', '='], ['delete', 'backspace', 108]],
 	[['tab', 'tab', 79], ['Q', 'q'], ['W', 'w'], ['E', 'e'], ['R', 'r'], ['T', 't'], ['Y', 'y'], ['U', 'u'], ['I', 'i'], ['O', 'o'], ['P', 'p'], ['[', '['], [']', ']'], ['\\', '\\', 79]],
@@ -35,7 +37,8 @@ const fingerKeys = {
 
 const fingers = new Map(Object.entries(fingerKeys).flatMap(([finger, keys]) => keys.map(key => [key, finger])))
 
-const PRESS_DURATION = 150
+const PRESS_DURATION = 180
+const MISS_DURATION = 300
 
 function resolve(char) {
 	if (shifted[char]) return { keys: [shifted[char]], shift: true }
@@ -121,12 +124,12 @@ export function createKeyboard(element, { hints = false } = {}) {
 		for (const key of keys) {
 			for (const keyElement of getKeys(key)) {
 				clearTimeout(pressTimers.get(keyElement))
-				keyElement.classList.toggle('pressed', correct)
-				keyElement.classList.toggle('missed', !correct)
+				keyElement.classList.remove('pressed', 'missed')
+				replay(keyElement, correct ? 'pressed' : 'missed')
 
 				pressTimers.set(keyElement, setTimeout(() => {
 					keyElement.classList.remove('pressed', 'missed')
-				}, PRESS_DURATION))
+				}, correct ? PRESS_DURATION : MISS_DURATION))
 			}
 		}
 	}

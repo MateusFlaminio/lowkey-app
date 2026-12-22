@@ -8,6 +8,7 @@ export function showReport(dialog, result, missed, onRetype) {
 	const $ = selector => dialog.querySelector(selector)
 
 	renderStars($('.report-stars'), result.goalsMet)
+	$('#report-title').textContent = result.stars > 0 ? 'Level complete' : 'Level failed'
 	$('.report-stamp').hidden = !result.newBest
 	$('.report-subtitle').textContent = result.name ? `${result.level} · ${result.name}` : `Level ${result.level}`
 
@@ -56,6 +57,7 @@ function renderStars(container, goalsMet) {
 		star.height = size
 		star.alt = ''
 		star.className = met ? 'earned' : 'empty'
+		star.style.setProperty('--i', index)
 		return star
 	}))
 }
