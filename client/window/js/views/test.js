@@ -3,6 +3,7 @@ import { formatTime } from '../format.js'
 import { showReport } from '../report.js'
 import { getPreferences } from '../preferences.js'
 import { playClack, playBell } from '../sounds.js'
+import { createRun, recordKeystroke, getWpm, toResult } from '../typing.js'
 
 // /exercise?drill[&language=<en|pt>] drills the user's weakest keys,
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
@@ -29,15 +30,6 @@ function fetchText(source) {
 	return source.pack
 		? api.getText(source.pack, source.mode)
 		: api.getLevelText(source.level)
-}
-
-function toKey(char) {
-	const lower = char.toLowerCase()
-	return [...lower].length === 1 ? lower : char
-}
-
-function isLetter(char) {
-	return /\p{L}/u.test(char)
 }
 
 export function setup(container, navigate) {
@@ -78,18 +70,7 @@ export function setup(container, navigate) {
 			return
 		}
 
-		state = {
-			text: data.content,
-			timeLimitMs: data.timeLimit ? data.timeLimit * 1000 : null,
-			typed: '',
-			keystrokes: 0,
-			mistakes: 0,
-			missed: new Map(),
-			keyStats: { keys: new Map(), pairs: new Map(), slips: new Map() },
-			lastKeyTime: null,
-			startTime: null,
-			endTime: null
-		}
+		state = createRun(data.content, data.timeLimit ? data.timeLimit * 1000 : null)
 
 		textElement.replaceChildren(...[...state.text].map(char => {
 			const span = document.createElement('span')
@@ -151,58 +132,17 @@ export function setup(container, navigate) {
 			}, 100)
 		}
 
-		const expected = state.text[state.typed.length]
-		state.keystrokes++
-		if (char !== expected) {
-			state.mistakes++
-			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
-		}
-		recordKeystroke(expected, char)
-		keyboard.press(char, char === expected)
+		keyboard.press(char, char === state.text[state.typed.length])
 		if (preferences.clack) playClack()
 
 		const lineTop = textElement.children[state.typed.length]?.offsetTop
-		state.typed += char
+		recordKeystroke(state, char)
 		updateText()
 
 		const nextLineTop = textElement.children[state.typed.length]?.offsetTop
 		if (preferences.bell && nextLineTop > lineTop) playBell()
 
 		if (state.typed.length === state.text.length) finish()
-	}
-
-	function recordKeystroke(expected, char) {
-		const now = Date.now()
-		const elapsedMs = now - (state.lastKeyTime ?? state.startTime)
-		const hit = char === expected
-		const previous = state.text[state.typed.length - 1]
-		const { keys, pairs, slips } = state.keyStats
-
-		state.lastKeyTime = now
-		score(keys, toKey(expected), hit, elapsedMs)
-
-		if (previous && isLetter(previous) && isLetter(expected)) {
-			score(pairs, toKey(previous) + toKey(expected), hit, elapsedMs)
-		}
-
-		if (!hit) {
-			const slip = JSON.stringify([expected, char])
-			slips.set(slip, (slips.get(slip) ?? 0) + 1)
-		}
-	}
-
-	function score(stats, key, hit, elapsedMs) {
-		const entry = stats.get(key) ?? { key, hits: 0, misses: 0, totalMs: 0 }
-
-		if (hit) {
-			entry.hits++
-			entry.totalMs += elapsedMs
-		}
-		else {
-			entry.misses++
-		}
-
-		stats.set(key, entry)
 	}
 
 	function isTimeUp() {
@@ -230,18 +170,8 @@ export function setup(container, navigate) {
 
 		const { status, data } = await api.saveResult({
 			...source,
-			durationMs: finished.endTime - finished.startTime,
-			keystrokes: finished.keystrokes,
-			mistakes: finished.mistakes,
-			correctChars: countCorrect(),
-			keyStats: {
-				keys: [...finished.keyStats.keys.values()],
-				pairs: [...finished.keyStats.pairs.values()],
-				slips: [...finished.keyStats.slips].map(([slip, count]) => {
-					const [key, struck] = JSON.parse(slip)
-					return { key, struck, count }
-				})
-			}
+			...(source.pack && { text: finished.text }),
+			...toResult(finished)
 		})
 
 		// the user may have restarted or left while the result was saving
@@ -267,14 +197,13 @@ export function setup(container, navigate) {
 		link.href = `/results/${data._id}`
 		link.textContent = 'View result'
 		hintElement.replaceChildren('Done! Result saved. Press Restart to try another text. ', link)
-	}
 
-	function countCorrect() {
-		let correctChars = 0
-		for (let i = 0; i < state.typed.length; i++) {
-			if (state.typed[i] === state.text[i]) correctChars++
+		if (data.raceable) {
+			const raceLink = document.createElement('a')
+			raceLink.href = `/race/${data._id}`
+			raceLink.textContent = 'Race this run'
+			hintElement.append(' · ', raceLink)
 		}
-		return correctChars
 	}
 
 	function updateText() {
@@ -313,11 +242,7 @@ export function setup(container, navigate) {
 			(state.endTime ?? Date.now()) - state.startTime,
 			state.timeLimitMs ?? Infinity
 		)
-		const minutes = elapsedMs / 60000
-
-		// standard WPM: a "word" is 5 characters, only correct characters count
-		const correctChars = countCorrect()
-		const wpm = minutes > 0 ? Math.round(correctChars / 5 / minutes) : 0
+		const wpm = getWpm(state, elapsedMs)
 		const accuracy = state.keystrokes > 0
 			? Math.round((state.keystrokes - state.mistakes) / state.keystrokes * 100)
 			: 100

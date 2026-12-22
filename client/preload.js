@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('api', {
 	saveResult: result => callEndpoint('POST', '/api/results', result),
 	getSummary: () => callEndpoint('GET', '/api/results/summary'),
 	getResult: id => callEndpoint('GET', `/api/results/${encodeURIComponent(id)}`),
+	findRace: source => callEndpoint('GET', `/api/races?${new URLSearchParams(source)}`),
+	getRace: id => callEndpoint('GET', `/api/races/${encodeURIComponent(id)}`),
 	getStats: range => callEndpoint('GET', `/api/stats?${new URLSearchParams({ range, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
 	getLeaderboard: (range, page, pack) => callEndpoint('GET', `/api/leaderboard?${new URLSearchParams({ range, page, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(pack && { pack }) })}`),
 	listBoardPacks: () => callEndpoint('GET', '/api/leaderboard/packs'),

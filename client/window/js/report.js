@@ -19,6 +19,8 @@ export function showReport(dialog, result, missed, onRetype) {
 	renderMissed($('.report-missed'), missed)
 
 	$('.report-result').href = `/results/${result._id}`
+	$('.report-race').href = `/race/${result._id}`
+	$('.report-race').hidden = !result.raceable
 
 	const next = $('.report-next')
 	if (result.nextLevel) {

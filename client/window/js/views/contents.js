@@ -36,7 +36,7 @@ async function showLevels(container, navigate) {
 	listElement.replaceChildren(...data.map(level => createLevelItem(template, level)))
 }
 
-function createLevelItem(template, { level, goals = [], timeLimit, completed, bestWpm, bestAccuracy, bestStars = 0 }) {
+function createLevelItem(template, { level, goals = [], timeLimit, completed, bestWpm, bestAccuracy, bestStars = 0, raceable }) {
 	const item = template.content.cloneNode(true)
 	const link = item.querySelector('.level-number')
 
@@ -60,6 +60,14 @@ function createLevelItem(template, { level, goals = [], timeLimit, completed, be
 	}
 	else {
 		best.remove()
+	}
+
+	const race = item.querySelector('.level-race')
+	if (raceable) {
+		race.href = `/race?${new URLSearchParams({ level })}`
+	}
+	else {
+		race.remove()
 	}
 
 	return item

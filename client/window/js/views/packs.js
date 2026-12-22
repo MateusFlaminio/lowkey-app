@@ -69,6 +69,7 @@ function createPackItem(page, pack) {
 	const visibility = pack.isPublic ? 'public' : 'private'
 	item.querySelector('.pack-info').textContent = `${language} · ${texts} · ${visibility}`
 
+	item.querySelector('.pack-race').href = `/race?${new URLSearchParams({ pack: pack._id })}`
 	item.querySelector('.pack-leaderboard').href = `/leaderboard?${new URLSearchParams({ pack: pack._id })}`
 
 	const editButton = item.querySelector('.pack-edit')
