@@ -1,7 +1,6 @@
 import { openPackDialog } from '../pack-dialog.js'
 import { PREFERENCES, getPreferences, setPreference } from '../preferences.js'
 
-// name, handle, typing stats and packs come from the server, the rest is hardcoded until its endpoints exist
 const profile = {
 	email: 'gui@student.uc.pt',
 	streakDays: 5,
@@ -75,7 +74,6 @@ async function showPacks(container, navigate, userId) {
 	renderPacks(container, navigate, packs, 1, editPack)
 }
 
-// a MongoDB id starts with its creation time in seconds, as 8 hex digits
 function memberSince(id) {
 	const created = new Date(parseInt(id.slice(0, 8), 16) * 1000)
 

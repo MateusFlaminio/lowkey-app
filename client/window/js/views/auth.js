@@ -1,8 +1,14 @@
+import { typeIn } from '../animations.js'
+
+const LETTER_TYPING_MS = 2400
+
 export function setup(container, navigate) {
 	const date = container.querySelector('time')
 	if (date) {
 		date.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 	}
+
+	typeIn(container.querySelector('.letter'), LETTER_TYPING_MS)
 
 	container.querySelector('form').addEventListener('submit', event => submit(event, navigate))
 }

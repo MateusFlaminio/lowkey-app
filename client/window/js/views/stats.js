@@ -200,9 +200,11 @@ function renderErrors(list, rates) {
 
 	const highest = top[0][1].rate
 
-	list.replaceChildren(...top.map(([key, { rate }]) => {
+	list.replaceChildren(...top.map(([key, { rate }], index) => {
 		const ratio = rate / highest
 		const item = document.createElement('li')
+		item.style.setProperty('--i', index)
+		item.style.setProperty('--ratio', ratio)
 		item.innerHTML = `
 			<span class="key tiny"></span>
 			<span class="track">

@@ -91,7 +91,7 @@ async function saveResult(message, response) {
 		goals,
 		goalsMet,
 		newBest: previous !== undefined && result.wpm > previous.wpm,
-		nextLevel: next?.level ?? null
+		nextLevel: next && await isLevelUnlocked(next.level, user._id) ? next.level : null
 	})
 }
 
@@ -196,8 +196,8 @@ async function listLevels(message, response) {
 
 	return sendJSON(response, 200, levels.map((level, index) => ({
 		...level,
-		completed: bestByLevel.has(level.level),
-		unlocked: index === 0 || bestByLevel.has(levels[index - 1].level),
+		completed: bestByLevel.get(level.level)?.bestStars > 0,
+		unlocked: index === 0 || bestByLevel.get(levels[index - 1].level)?.bestStars > 0,
 		...bestByLevel.get(level.level)
 	})))
 }
@@ -212,7 +212,8 @@ async function isLevelUnlocked(level, userId) {
 		return true
 	}
 
-	return await resultsCollection.countDocuments({ userId, source: 'level', level: previous.level }, { limit: 1 }) > 0
+	// a level only opens once the one before it was passed with at least one star
+	return await resultsCollection.countDocuments({ userId, source: 'level', level: previous.level, stars: { $gt: 0 } }, { limit: 1 }) > 0
 }
 
 async function getSummary(message, response) {

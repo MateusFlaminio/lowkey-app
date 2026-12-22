@@ -1,4 +1,5 @@
 import { createKeyboard } from '../keyboard.js'
+import { replay } from '../animations.js'
 import { getPreferences } from '../preferences.js'
 import { playClack, playBell } from '../sounds.js'
 import { createRun, recordKeystroke, getWpm, toResult } from '../typing.js'
@@ -35,6 +36,8 @@ function createRace(container, navigate) {
 			gap: $('.race-gap'),
 			pause: $('.race-pause'),
 			input: $('.typing-input'),
+			sheet: $('.sheet'),
+			ding: $('.ding'),
 			scale: $('.race-scale'),
 			ghostLabel: $('.ghost-marker .marker-label'),
 			youLabel: $('.you-marker .marker-label'),
@@ -196,7 +199,9 @@ function typeChar(race, char) {
 		race.frame = requestAnimationFrame(() => tick(race))
 	}
 
-	keyboard.press(char, char === run.text[run.typed.length])
+	const correct = char === run.text[run.typed.length]
+	keyboard.press(char, correct)
+	if (!correct) replay(elements.sheet, 'shake')
 	if (preferences.clack) playClack()
 
 	const lineTop = elements.text.children[run.typed.length]?.offsetTop
@@ -204,7 +209,10 @@ function typeChar(race, char) {
 	update(race)
 
 	const nextLineTop = elements.text.children[run.typed.length]?.offsetTop
-	if (preferences.bell && nextLineTop > lineTop) playBell()
+	if (preferences.bell && nextLineTop > lineTop) {
+		playBell()
+		replay(elements.ding, 'ring')
+	}
 
 	if (run.typed.length === run.text.length) finish(race)
 }

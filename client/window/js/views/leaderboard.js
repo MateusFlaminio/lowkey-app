@@ -142,7 +142,14 @@ function render($, board, goTo) {
 	const { total, podium, rows, me, page, pages } = board
 
 	$('.writer-count').textContent = `${total.toLocaleString('en-GB')} ${total === 1 ? 'writer' : 'writers'}`
-	$('.podium').replaceChildren(...MEDALS.map((medal, index) => createPlace(medal, index + 1, podium[index])))
+
+	// paging through the standings keeps the same podium, so it does not rise again
+	const podiumElement = $('.podium')
+	const podiumKey = JSON.stringify(podium)
+	if (podiumElement.dataset.key !== podiumKey) {
+		podiumElement.dataset.key = podiumKey
+		podiumElement.replaceChildren(...MEDALS.map((medal, index) => createPlace(medal, index + 1, podium[index])))
+	}
 
 	const items = rows.map(createRow)
 
