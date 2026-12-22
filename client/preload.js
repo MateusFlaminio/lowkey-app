@@ -10,7 +10,8 @@ contextBridge.exposeInMainWorld('api', {
 	getLevelText: level => callEndpoint('GET', `/api/texts/level?${new URLSearchParams({ level })}`),
 	listLevels: () => callEndpoint('GET', '/api/levels'),
 	saveResult: result => callEndpoint('POST', '/api/results', result),
-	getSummary: () => callEndpoint('GET', '/api/results/summary')
+	getSummary: () => callEndpoint('GET', '/api/results/summary'),
+	getDrill: language => callEndpoint('GET', `/api/drills?${new URLSearchParams({ language: language ?? '' })}`)
 })
 
 function callEndpoint(method, route, body) {

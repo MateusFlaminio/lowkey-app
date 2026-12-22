@@ -2,10 +2,15 @@ import { createKeyboard } from '../keyboard.js'
 import { formatTime } from '../format.js'
 import { showReport } from '../report.js'
 
+// /exercise?drill[&language=<en|pt>] drills the user's weakest keys,
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
 function getSource() {
 	const params = new URLSearchParams(location.search)
 	const pack = params.get('pack')
+
+	if (params.has('drill')) {
+		return { drill: true, language: params.get('language') }
+	}
 
 	if (pack) {
 		return { pack, mode: params.get('mode') ?? 'text' }
@@ -15,6 +20,10 @@ function getSource() {
 }
 
 function fetchText(source) {
+	if (source.drill) {
+		return api.getDrill(source.language)
+	}
+
 	return source.pack
 		? api.getText(source.pack, source.mode)
 		: api.getLevelText(source.level)
@@ -75,7 +84,9 @@ export function setup(container, navigate) {
 		textElement.classList.toggle('timed', state.timeLimitMs !== null)
 		textElement.scrollTop = 0
 
-		hintElement.textContent = state.timeLimitMs
+		hintElement.textContent = data.targets
+			? `Drilling ${data.targets.join(', ')}. Start typing to begin.`
+			: state.timeLimitMs
 			? `Timed test: type as much as you can in ${formatTime(state.timeLimitMs)}. Start typing to begin.`
 			: 'Start typing to begin.'
 		updateText()
@@ -137,6 +148,13 @@ export function setup(container, navigate) {
 		hintElement.textContent = isTimeUp() ? 'Time is up! Saving result...' : 'Saving result...'
 
 		const finished = state
+
+		// drills are practice only, the server has no source to save them under
+		if (source.drill) {
+			hintElement.textContent = 'Drill complete! Press Restart for a new one.'
+			return
+		}
+
 		const { status, data } = await api.saveResult({
 			...source,
 			durationMs: finished.endTime - finished.startTime,
