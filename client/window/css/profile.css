@@ -250,28 +250,6 @@ main:has(.profile) {
 		gap: 0.625rem;
 		cursor: pointer;
 	}
-
-	/* typed-over box: a red X when checked */
-	input {
-		appearance: none;
-		display: grid;
-		place-content: center;
-		width: 18px;
-		height: 18px;
-		border: 1.5px solid var(--color-ink);
-		color: var(--color-red);
-		font: bold 1rem/1.375rem var(--font-mono);
-		cursor: pointer;
-
-		&:checked::before {
-			content: 'X';
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--color-red);
-			outline-offset: 2px;
-		}
-	}
 }
 
 /* shared header for the right column sheets */
@@ -359,6 +337,12 @@ main:has(.profile) {
 
 /* my packs */
 .my-packs {
+	header .new-pack {
+		background: none;
+		color: var(--color-red);
+		text-decoration: underline;
+	}
+
 	.pack-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -413,6 +397,15 @@ main:has(.profile) {
 		justify-content: space-between;
 		align-items: center;
 		padding-top: 0.5rem;
+	}
+
+	.edit {
+		margin-left: auto;
+		margin-right: 0.625rem;
+		background: none;
+		color: var(--color-red);
+		font-size: 0.625rem;
+		text-decoration: underline;
 	}
 
 	.phrases {

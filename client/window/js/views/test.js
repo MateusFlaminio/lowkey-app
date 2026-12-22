@@ -2,10 +2,15 @@ import { createKeyboard } from '../keyboard.js'
 import { formatTime } from '../format.js'
 import { showReport } from '../report.js'
 
+// /exercise?drill[&language=<en|pt>] drills the user's weakest keys,
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
 function getSource() {
 	const params = new URLSearchParams(location.search)
 	const pack = params.get('pack')
+
+	if (params.has('drill')) {
+		return { drill: true, language: params.get('language') }
+	}
 
 	if (pack) {
 		return { pack, mode: params.get('mode') ?? 'text' }
@@ -15,6 +20,10 @@ function getSource() {
 }
 
 function fetchText(source) {
+	if (source.drill) {
+		return api.getDrill(source.language)
+	}
+
 	return source.pack
 		? api.getText(source.pack, source.mode)
 		: api.getLevelText(source.level)
@@ -27,6 +36,7 @@ export function setup(container, navigate) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const inputElement = container.querySelector('.typing-input')
 	const reportDialog = container.querySelector('.report')
 	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
@@ -75,11 +85,15 @@ export function setup(container, navigate) {
 		textElement.classList.toggle('timed', state.timeLimitMs !== null)
 		textElement.scrollTop = 0
 
-		hintElement.textContent = state.timeLimitMs
+		hintElement.textContent = data.targets
+			? `Drilling ${data.targets.join(', ')}. Start typing to begin.`
+			: state.timeLimitMs
 			? `Timed test: type as much as you can in ${formatTime(state.timeLimitMs)}. Start typing to begin.`
 			: 'Start typing to begin.'
 		updateText()
 		updateStats()
+		inputElement.value = ''
+		focusInput()
 	}
 
 	function handleKeydown(event) {
@@ -90,10 +104,26 @@ export function setup(container, navigate) {
 		}
 
 		if (event.ctrlKey || event.metaKey || event.altKey) return
-		if (!state || state.endTime) return
+		if (reportDialog.open) return
 
-		if (event.key.length !== 1) return
-		event.preventDefault()
+		// brings typing back to the field after a click somewhere else took the focus
+		if (event.key.length === 1 || event.key === 'Dead') focusInput()
+	}
+
+	function focusInput() {
+		inputElement.focus({ preventScroll: true })
+	}
+
+	function handleInput(event) {
+		// an accent still waiting for its letter is not typed yet
+		if (event.isComposing) return
+
+		for (const char of inputElement.value) typeChar(char)
+		inputElement.value = ''
+	}
+
+	function typeChar(char) {
+		if (!state || state.endTime) return
 
 		if (state.startTime && isTimeUp()) return finish()
 
@@ -109,13 +139,13 @@ export function setup(container, navigate) {
 
 		const expected = state.text[state.typed.length]
 		state.keystrokes++
-		if (event.key !== expected) {
+		if (char !== expected) {
 			state.mistakes++
 			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
 		}
-		keyboard.press(event.key, event.key === expected)
+		keyboard.press(char, char === expected)
 
-		state.typed += event.key
+		state.typed += char
 		updateText()
 
 		if (state.typed.length === state.text.length) finish()
@@ -137,6 +167,13 @@ export function setup(container, navigate) {
 		hintElement.textContent = isTimeUp() ? 'Time is up! Saving result...' : 'Saving result...'
 
 		const finished = state
+
+		// drills are practice only, the server has no source to save them under
+		if (source.drill) {
+			hintElement.textContent = 'Drill complete! Press Restart for a new one.'
+			return
+		}
+
 		const { status, data } = await api.saveResult({
 			...source,
 			durationMs: finished.endTime - finished.startTime,
@@ -233,6 +270,9 @@ export function setup(container, navigate) {
 		reset()
 	})
 
+	inputElement.addEventListener('input', handleInput)
+	inputElement.addEventListener('compositionend', handleInput)
+	inputElement.addEventListener('paste', event => event.preventDefault())
 	document.addEventListener('keydown', handleKeydown)
 	reset()
 }

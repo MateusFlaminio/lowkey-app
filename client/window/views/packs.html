@@ -1,4 +1,8 @@
-<h1>Packs</h1>
+<header class="packs-header">
+	<h1>Packs</h1>
+	<button type="button" class="new-pack">New pack</button>
+</header>
+<input type="search" class="pack-search" placeholder="Search by pack or writer" aria-label="Search packs" autocomplete="off">
 <p class="packs-status">Loading packs...</p>
 <ul class="pack-list"></ul>
 
@@ -8,5 +12,9 @@
 		<p class="pack-fork"></p>
 		<p class="pack-owner"></p>
 		<p class="pack-info"></p>
+		<div class="pack-actions">
+			<button type="button" class="text-button pack-edit">Edit</button>
+			<button type="button" class="pack-fork-button">Fork</button>
+		</div>
 	</li>
 </template>

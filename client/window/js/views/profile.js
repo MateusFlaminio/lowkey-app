@@ -1,4 +1,6 @@
-// name, handle and typing stats come from the server, the rest is hardcoded until its endpoints exist
+import { openPackDialog } from '../pack-dialog.js'
+
+// name, handle, typing stats and packs come from the server, the rest is hardcoded until its endpoints exist
 const profile = {
 	email: 'gui@student.uc.pt',
 	streakDays: 5,
@@ -15,23 +17,6 @@ const profile = {
 	]
 }
 
-const packs = [
-	{ id: 1, name: 'The Classics', phrases: 120 },
-	{ id: 2, name: 'Pangrams & Proverbs', phrases: 80 },
-	{ id: 3, name: 'Code & Commands', phrases: 90 },
-	{ id: 4, name: 'Português', phrases: 100 },
-	{ id: 5, name: 'Headlines', phrases: 60 },
-	{ id: 6, name: 'Numbers & Data', phrases: 70 },
-	{ id: 7, name: 'Song Lyrics', phrases: 50 },
-	{ id: 8, name: 'Famous Speeches', phrases: 40 },
-	{ id: 9, name: 'Science Facts', phrases: 75 },
-	{ id: 10, name: 'Movie Quotes', phrases: 65 },
-	{ id: 11, name: 'Recipes', phrases: 45 },
-	{ id: 12, name: 'Poetry', phrases: 55 },
-	{ id: 13, name: 'Legal Fine Print', phrases: 30 },
-	{ id: 14, name: 'Tongue Twisters', phrases: 35 }
-]
-
 const PACKS_PER_PAGE = 6
 const LAYOUTS = ['QWERTY', 'AZERTY', 'QWERTZ', 'Dvorak']
 
@@ -46,10 +31,6 @@ export async function setup(container, navigate) {
 	renderLayout($('.layout'))
 	renderPreferences($('.toggles'))
 	renderMissedKeys($('.missed-keys'))
-
-
-	$('.pack-count').textContent = `${packs.length} packs`
-	renderPacks(container, navigate, 1)
 
 	const [me, summary] = await Promise.all([api.getMe(), api.getSummary()])
 
@@ -69,6 +50,33 @@ export async function setup(container, navigate) {
 	if (summary.status === 200) {
 		renderSummary($, summary.data)
 	}
+
+	$('.new-pack').addEventListener('click', () => {
+		openPackDialog({ navigate, onSaved: () => showPacks(container, navigate, me.data._id) })
+	})
+
+	await showPacks(container, navigate, me.data._id)
+}
+
+async function showPacks(container, navigate, userId) {
+	const countElement = container.querySelector('.pack-count')
+	const { status, data } = await api.listPacks()
+
+	if (status === 401) {
+		localStorage.removeItem('token')
+		return navigate('/login')
+	}
+
+	if (status !== 200) {
+		countElement.textContent = data.error
+		return
+	}
+
+	const packs = data.filter(pack => pack.ownerId === userId)
+	countElement.textContent = packs.length === 1 ? '1 pack' : `${packs.length} packs`
+
+	const editPack = id => openPackDialog({ id, navigate, onSaved: () => showPacks(container, navigate, userId) })
+	renderPacks(container, navigate, packs, 1, editPack)
 }
 
 // a MongoDB id starts with its creation time in seconds, as 8 hex digits
@@ -132,33 +140,20 @@ function renderMissedKeys(list) {
 	}))
 }
 
-function renderPacks(container, navigate, page) {
+function renderPacks(container, navigate, packs, page, editPack) {
+	if (packs.length === 0) return
+
 	const pageCount = Math.ceil(packs.length / PACKS_PER_PAGE)
 	const start = (page - 1) * PACKS_PER_PAGE
 	const visible = packs.slice(start, start + PACKS_PER_PAGE)
 
-	container.querySelector('.pack-grid').replaceChildren(...visible.map(pack => {
-		const item = document.createElement('li')
-		item.className = 'pack'
-		item.innerHTML = `
-			<img class="flap" src="/assets/profile/envelope-flap.svg" width="203" height="39" alt="">
-			<span class="seal" aria-hidden="true">✓</span>
-			<h3></h3>
-			<footer>
-				<span class="phrases"></span>
-				<button type="button" class="play">Play</button>
-			</footer>
-		`
-		item.querySelector('h3').textContent = pack.name
-		item.querySelector('.phrases').textContent = `${pack.phrases} phrases`
-		item.querySelector('.play').addEventListener('click', () => navigate(`/exercise?pack=${pack.id}`))
-		return item
-	}))
+	const items = visible.map(pack => createEnvelope(pack, navigate, editPack))
+	container.querySelector('.pack-grid').replaceChildren(...items)
 
 	const end = Math.min(start + PACKS_PER_PAGE, packs.length)
 	container.querySelector('.page-info').textContent = `${start + 1}–${end} of ${packs.length}`
 
-	const goTo = target => renderPacks(container, navigate, target)
+	const goTo = target => renderPacks(container, navigate, packs, target, editPack)
 	const pageButton = (label, target, { current = false, ariaLabel } = {}) => {
 		const button = document.createElement('button')
 		button.type = 'button'
@@ -177,6 +172,26 @@ function renderPacks(container, navigate, page) {
 	buttons.push(pageButton('→', page + 1, { ariaLabel: 'Next page' }))
 
 	container.querySelector('.pages').replaceChildren(...buttons)
+}
+
+function createEnvelope(pack, navigate, editPack) {
+	const item = document.createElement('li')
+	item.className = 'pack'
+	item.innerHTML = `
+		<img class="flap" src="/assets/profile/envelope-flap.svg" width="203" height="39" alt="">
+		<span class="seal" aria-hidden="true">✓</span>
+		<h3></h3>
+		<footer>
+			<span class="phrases"></span>
+			<button type="button" class="edit">Edit</button>
+			<button type="button" class="play">Play</button>
+		</footer>
+	`
+	item.querySelector('h3').textContent = pack.name
+	item.querySelector('.phrases').textContent = pack.textCount === 1 ? '1 text' : `${pack.textCount} texts`
+	item.querySelector('.edit').addEventListener('click', () => editPack(pack._id))
+	item.querySelector('.play').addEventListener('click', () => navigate(`/exercise?${new URLSearchParams({ pack: pack._id })}`))
+	return item
 }
 
 async function logout(navigate) {

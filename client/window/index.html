@@ -26,5 +26,36 @@
 	</nav>
 
 	<main></main>
+
+	<dialog class="pack-dialog" aria-labelledby="pack-dialog-title">
+		<form class="pack-editor">
+			<h2 id="pack-dialog-title"></h2>
+			<label>
+				Name
+				<input name="name" maxlength="40" required>
+			</label>
+			<label>
+				Language
+				<select name="language">
+					<option value="en">English</option>
+					<option value="pt">Portuguese</option>
+				</select>
+			</label>
+			<label>
+				Texts, one per line
+				<textarea name="texts" rows="8" required></textarea>
+			</label>
+			<label class="public">
+				<input name="isPublic" type="checkbox">
+				Public, other writers can see and fork it
+			</label>
+			<p role="alert"></p>
+
+			<div class="actions">
+				<button>Save pack</button>
+				<button type="button" class="cancel">Cancel</button>
+			</div>
+		</form>
+	</dialog>
 </body>
 </html>

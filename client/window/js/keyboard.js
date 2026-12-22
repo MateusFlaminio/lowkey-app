@@ -15,12 +15,31 @@ const shifted = {
 	'_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/'
 }
 
+// accented letters are typed with a dead key first (US international layout), then the letter
+const deadKeys = {
+	'\u0301': { key: "'", shift: false }, // acute: á é í ó ú
+	'\u0300': { key: '`', shift: false }, // grave: à
+	'\u0303': { key: '`', shift: true }, // tilde: ã õ
+	'\u0302': { key: '6', shift: true }, // circumflex: â ê ô
+	'\u0327': { key: "'", shift: false } // cedilla: ç
+}
+
 const PRESS_DURATION = 150
 
+// the keys needed to type a character, in order, and whether shift is held
 function resolve(char) {
-	if (shifted[char]) return { key: shifted[char], shift: true }
-	if (char !== char.toLowerCase()) return { key: char.toLowerCase(), shift: true }
-	return { key: char, shift: false }
+	if (shifted[char]) return { keys: [shifted[char]], shift: true }
+
+	const [letter, accent] = char.normalize('NFD')
+	const keys = [letter.toLowerCase()]
+	let shift = letter !== letter.toLowerCase()
+
+	if (deadKeys[accent]) {
+		keys.unshift(deadKeys[accent].key)
+		shift ||= deadKeys[accent].shift
+	}
+
+	return { keys, shift }
 }
 
 export function createKeyboard(element) {
@@ -59,24 +78,27 @@ export function createKeyboard(element) {
 
 		if (char === undefined) return
 
-		const { key, shift } = resolve(char)
-		for (const keyElement of getKeys(key)) keyElement.classList.add('next')
-		if (shift) {
-			for (const keyElement of getKeys('shift')) keyElement.classList.add('next')
+		const { keys, shift } = resolve(char)
+		if (shift) keys.push('shift')
+
+		for (const key of keys) {
+			for (const keyElement of getKeys(key)) keyElement.classList.add('next')
 		}
 	}
 
 	function press(char, correct) {
-		const { key } = resolve(char)
+		const { keys } = resolve(char)
 
-		for (const keyElement of getKeys(key)) {
-			clearTimeout(pressTimers.get(keyElement))
-			keyElement.classList.toggle('pressed', correct)
-			keyElement.classList.toggle('missed', !correct)
+		for (const key of keys) {
+			for (const keyElement of getKeys(key)) {
+				clearTimeout(pressTimers.get(keyElement))
+				keyElement.classList.toggle('pressed', correct)
+				keyElement.classList.toggle('missed', !correct)
 
-			pressTimers.set(keyElement, setTimeout(() => {
-				keyElement.classList.remove('pressed', 'missed')
-			}, PRESS_DURATION))
+				pressTimers.set(keyElement, setTimeout(() => {
+					keyElement.classList.remove('pressed', 'missed')
+				}, PRESS_DURATION))
+			}
 		}
 	}
 

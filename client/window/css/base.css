@@ -88,6 +88,28 @@ button {
 	cursor: pointer;
 }
 
+input[type='checkbox'] {
+	appearance: none;
+	display: grid;
+	place-content: center;
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid var(--color-ink);
+	color: var(--color-red);
+	font: bold 1rem/1.375rem var(--font-mono);
+	cursor: pointer;
+
+	&:checked::before {
+		content: 'X';
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-red);
+		outline-offset: 2px;
+	}
+}
+
 /* big serif figures over spaced caps labels, split by ruled columns */
 .stat-strip {
 	display: grid;
