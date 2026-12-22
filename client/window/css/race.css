@@ -303,12 +303,6 @@ main:has(.race-header) .typewriter {
 		color: var(--color-ink);
 	}
 
-	span.incorrect {
-		color: var(--color-red);
-		background: none;
-		text-decoration: line-through;
-	}
-
 	span.current {
 		background: none;
 		text-decoration: underline 3px var(--color-red);

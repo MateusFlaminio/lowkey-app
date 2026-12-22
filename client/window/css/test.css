@@ -41,7 +41,7 @@
 
 	span.incorrect {
 		color: var(--color-red);
-		background: var(--color-red-soft);
+		text-decoration: line-through;
 	}
 
 	span.current {
