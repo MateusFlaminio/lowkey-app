@@ -173,7 +173,7 @@ main:has(.auth) {
 		}
 	}
 
-	&[role='alert'] {
+	[role='alert'] {
 		min-height: 1.375rem;
 		margin: 0.5rem 0;
 		color: var(--color-red);
@@ -193,6 +193,39 @@ main:has(.auth) {
 		a {
 			color: var(--color-ink);
 			font-weight: bold;
+		}
+	}
+}
+
+@media (max-width: 68rem) {
+	.auth {
+		gap: 2rem;
+
+		.letter,
+		.card {
+			width: 23rem;
+		}
+
+		.letter {
+			padding-inline: 2rem;
+		}
+
+		.card {
+			padding-inline: 2rem;
+		}
+
+		.paperclip {
+			top: -2.75rem;
+		}
+	}
+}
+
+/* no room for both sheets: keep the form */
+@media (max-width: 52rem) {
+	.auth {
+		.letter,
+		.coffee-ring {
+			display: none;
 		}
 	}
 }

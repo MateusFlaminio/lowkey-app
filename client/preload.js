@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
 	getPack: id => callEndpoint('GET', `/api/packs/${encodeURIComponent(id)}`),
 	createPack: pack => callEndpoint('POST', '/api/packs', pack),
 	updatePack: (id, pack) => callEndpoint('PUT', `/api/packs/${encodeURIComponent(id)}`, pack),
+	deletePack: id => callEndpoint('DELETE', `/api/packs/${encodeURIComponent(id)}`),
 	forkPack: id => callEndpoint('POST', `/api/packs/${encodeURIComponent(id)}/fork`),
 	getText: (pack, mode) => callEndpoint('GET', `/api/texts?${new URLSearchParams({ pack, mode })}`),
 	getLevelText: level => callEndpoint('GET', `/api/texts/level?${new URLSearchParams({ level })}`),

@@ -456,3 +456,14 @@ main:has(.leaderboard) {
 		}
 	}
 }
+
+@media (max-width: 62rem) {
+	.board-body {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.podium-column {
+		flex: none;
+	}
+}

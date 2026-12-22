@@ -1,21 +1,39 @@
-<header class="typing-header">
-	<dl class="stat-strip">
-		<div>
-			<dt>Words / min</dt>
-			<dd class="wpm">0</dd>
-		</div>
-		<div>
-			<dt>Accuracy</dt>
-			<dd class="accuracy">100%</dd>
-		</div>
-		<div>
-			<dt>Time</dt>
-			<dd class="time">0:00</dd>
-		</div>
-	</dl>
+<header class="run-header test-header">
+	<a class="run-back" href="/">← Chapters</a>
 
-	<button type="button" class="restart">Restart</button>
+	<div class="run-title">
+		<h1></h1>
+		<label class="drill-language" hidden>
+			<span>Words</span>
+			<select>
+				<option value="">Both languages</option>
+				<option value="en">English</option>
+				<option value="pt">Portuguese</option>
+			</select>
+		</label>
+	</div>
+
+	<div class="run-controls">
+		<dl class="run-counters">
+			<div>
+				<dt>wpm</dt>
+				<dd class="wpm">0</dd>
+			</div>
+			<div>
+				<dt>acc</dt>
+				<dd class="accuracy">100%</dd>
+			</div>
+			<div>
+				<dt>time</dt>
+				<dd class="time">0:00</dd>
+			</div>
+		</dl>
+		<button type="button" class="run-button pause" aria-label="Pause" disabled>II</button>
+		<button type="button" class="run-button restart" aria-label="Restart" title="Restart">↻</button>
+	</div>
 </header>
+
+<ul class="star-goals" aria-label="Star goals"></ul>
 
 <!-- dead keys only build accented letters inside a text field, so typing goes through this hidden one -->
 <input class="typing-input" aria-label="Type the text here" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -23,6 +41,7 @@
 <div class="typewriter">
 	<div class="sheet">
 		<p class="typing-hint">Start typing to begin.</p>
+		<p class="typos-note"></p>
 		<p class="typing-text" aria-label="Text to type"></p>
 		<span class="ding" aria-hidden="true">ding!</span>
 	</div>
@@ -40,6 +59,10 @@
 
 	<div class="machine-body" aria-hidden="true">
 		<div class="brass-trim"></div>
+		<p class="key-tag" hidden>
+			<img src="/assets/race/hint-dot.svg" width="7" height="7" alt="">
+			<span></span>
+		</p>
 		<div class="keyboard"></div>
 	</div>
 </div>

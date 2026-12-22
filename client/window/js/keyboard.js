@@ -59,6 +59,20 @@ export function physicalKey(char) {
 	return resolve(char).keys.at(-1)
 }
 
+export function describeFinger(char) {
+	const { keys, shift } = resolve(char)
+	const finger = fingers.get(keys.at(-1))
+
+	if (!finger || finger === 'thumb') return finger
+
+	const hand = finger.startsWith('L') ? 'left' : 'right'
+	const name = `${hand} ${finger.slice(2)} finger`
+
+	if (!shift) return name
+
+	return `${name} + ${hand === 'left' ? 'right' : 'left'} shift`
+}
+
 export function createKeyboard(element, { hints = false } = {}) {
 	const keys = new Map()
 	const pressTimers = new Map()

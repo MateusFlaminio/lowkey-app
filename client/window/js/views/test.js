@@ -1,6 +1,6 @@
-import { createKeyboard } from '../keyboard.js'
+import { createKeyboard, describeFinger } from '../keyboard.js'
 import { replay } from '../animations.js'
-import { formatTime } from '../format.js'
+import { formatTime, NUMERALS } from '../format.js'
 import { showReport } from '../report.js'
 import { getPreferences } from '../preferences.js'
 import { playClack, playBell } from '../sounds.js'
@@ -33,6 +33,8 @@ function fetchText(source) {
 		: api.getLevelText(source.level)
 }
 
+const KEY_NAMES = { ' ': 'space' }
+
 export function setup(container, navigate) {
 	const textElement = container.querySelector('.typing-text')
 	const hintElement = container.querySelector('.typing-hint')
@@ -40,21 +42,36 @@ export function setup(container, navigate) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const pauseButton = container.querySelector('.pause')
+	const goalsElement = container.querySelector('.star-goals')
+	const typosElement = container.querySelector('.typos-note')
+	const tagElement = container.querySelector('.key-tag')
 	const inputElement = container.querySelector('.typing-input')
 	const reportDialog = container.querySelector('.report')
 	const sheetElement = container.querySelector('.sheet')
 	const dingElement = container.querySelector('.ding')
 	const preferences = getPreferences()
-	const keyboard = createKeyboard(container.querySelector('.keyboard'), { hints: preferences.hints })
+	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
 	const source = getSource()
+	const languagePicker = container.querySelector('.drill-language')
+	const languageSelect = languagePicker.querySelector('select')
 	let state
 	let timer = null
+	let goals = []
+	let pausedAt = null
 
 	async function reset() {
 		clearInterval(timer)
 		timer = null
 		state = null
+		goals = []
+		pausedAt = null
+		setPauseButton()
+		pauseButton.disabled = true
+		tagElement.hidden = true
+		typosElement.textContent = ''
+		goalsElement.replaceChildren()
 
 		textElement.replaceChildren()
 		hintElement.textContent = 'Loading text...'
@@ -82,6 +99,8 @@ export function setup(container, navigate) {
 		}))
 		textElement.classList.toggle('timed', state.timeLimitMs !== null)
 		textElement.scrollTop = 0
+		showTitle(data.name)
+		showGoals(data.goals ?? [])
 
 		hintElement.textContent = data.targets
 			? `Drilling ${data.targets.join(', ')}. Start typing to begin.`
@@ -94,6 +113,96 @@ export function setup(container, navigate) {
 		focusInput()
 	}
 
+	function showTitle(name) {
+		const title = container.querySelector('.run-title h1')
+
+		if (source.drill) {
+			title.textContent = 'Drill'
+		}
+		else if (source.pack) {
+			title.textContent = source.mode === 'words' ? 'Random words' : 'Practice'
+		}
+		else {
+			const chapter = `Chapter ${NUMERALS[source.level - 1] ?? source.level}`
+			title.textContent = name ? `${chapter} · ${name}` : chapter
+		}
+	}
+
+	// the n-th goal is worth a star, drawn as n of them
+	function showGoals(levelGoals) {
+		goals = levelGoals
+		goalsElement.replaceChildren(...goals.map(({ stat, min }, index) => {
+			const item = document.createElement('li')
+
+			for (let star = 0; star <= index; star++) {
+				const image = document.createElement('img')
+				image.width = 13
+				image.height = 13
+				image.alt = ''
+				item.append(image)
+			}
+
+			item.append(stat === 'accuracy' ? `${min}% accuracy` : `${min} wpm`)
+			return item
+		}))
+	}
+
+	function updateGoals(values) {
+		goals.forEach(({ stat, min }, index) => {
+			const item = goalsElement.children[index]
+			const met = state.startTime !== null && values[stat] >= min
+
+			item.classList.toggle('met', met)
+			for (const image of item.querySelectorAll('img')) {
+				image.src = `/assets/chapters/star-${met ? 'earned' : 'empty'}-small.svg`
+			}
+		})
+	}
+
+	function updateTag() {
+		const char = state.text[state.typed.length]
+
+		tagElement.hidden = !preferences.hints || char === undefined
+		if (tagElement.hidden) return
+
+		const finger = describeFinger(char)
+		const name = KEY_NAMES[char] ?? char
+		tagElement.querySelector('span').textContent = finger ? `Next: ${name} — ${finger}` : `Next: ${name}`
+	}
+
+	// pausing moves the clock forward, so the time away does not count
+	function togglePause() {
+		if (pausedAt) {
+			const awayMs = Date.now() - pausedAt
+			state.startTime += awayMs
+			state.lastKeyTime += awayMs
+			pausedAt = null
+			hintElement.textContent = ''
+			startTimer()
+			focusInput()
+		}
+		else {
+			pausedAt = Date.now()
+			clearInterval(timer)
+			hintElement.textContent = 'Paused.'
+		}
+
+		setPauseButton()
+	}
+
+	function setPauseButton() {
+		pauseButton.textContent = pausedAt ? '▶' : 'II'
+		pauseButton.ariaLabel = pausedAt ? 'Resume' : 'Pause'
+	}
+
+	function startTimer() {
+		timer = setInterval(() => {
+			if (!textElement.isConnected) return clearInterval(timer)
+			if (isTimeUp()) return finish()
+			updateStats()
+		}, 100)
+	}
+
 	function handleKeydown(event) {
 		if (!textElement.isConnected) {
 			document.removeEventListener('keydown', handleKeydown)
@@ -101,7 +210,7 @@ export function setup(container, navigate) {
 			return
 		}
 
-		if (event.ctrlKey || event.metaKey || event.altKey) return
+		if (event.ctrlKey || event.metaKey || event.altKey || languagePicker.contains(event.target)) return
 		if (reportDialog.open) return
 
 		// brings typing back to the field after a click somewhere else took the focus
@@ -121,18 +230,15 @@ export function setup(container, navigate) {
 	}
 
 	function typeChar(char) {
-		if (!state || state.endTime) return
+		if (!state || state.endTime || pausedAt) return
 
 		if (state.startTime && isTimeUp()) return finish()
 
 		if (!state.startTime) {
 			state.startTime = Date.now()
 			hintElement.textContent = ''
-			timer = setInterval(() => {
-				if (!textElement.isConnected) return clearInterval(timer)
-				if (isTimeUp()) return finish()
-				updateStats()
-			}, 100)
+			pauseButton.disabled = false
+			startTimer()
 		}
 
 		const correct = char === state.text[state.typed.length]
@@ -143,6 +249,7 @@ export function setup(container, navigate) {
 		const lineTop = textElement.children[state.typed.length]?.offsetTop
 		recordKeystroke(state, char)
 		updateText()
+		updateStats()
 
 		const nextLineTop = textElement.children[state.typed.length]?.offsetTop
 		if (preferences.bell && nextLineTop > lineTop) {
@@ -165,6 +272,7 @@ export function setup(container, navigate) {
 			: Date.now()
 		clearInterval(timer)
 		timer = null
+		pauseButton.disabled = true
 		updateStats()
 		hintElement.textContent = isTimeUp() ? 'Time is up! Saving result...' : 'Saving result...'
 
@@ -229,6 +337,8 @@ export function setup(container, navigate) {
 		}
 
 		keyboard.setNext(state.text[state.typed.length])
+		updateTag()
+		typosElement.textContent = `typos: ${state.mistakes}`
 		if (state.timeLimitMs) scrollToCurrent()
 	}
 
@@ -245,11 +355,12 @@ export function setup(container, navigate) {
 			wpmElement.textContent = '0'
 			accuracyElement.textContent = '100%'
 			timeElement.textContent = formatTime(state.timeLimitMs ?? 0)
+			updateGoals()
 			return
 		}
 
 		const elapsedMs = Math.min(
-			(state.endTime ?? Date.now()) - state.startTime,
+			(state.endTime ?? pausedAt ?? Date.now()) - state.startTime,
 			state.timeLimitMs ?? Infinity
 		)
 		const wpm = getWpm(state, elapsedMs)
@@ -263,7 +374,28 @@ export function setup(container, navigate) {
 			? formatTime(Math.ceil((state.timeLimitMs - elapsedMs) / 1000) * 1000)
 			: formatTime(elapsedMs)
 		timeElement.classList.toggle('running-out', state.timeLimitMs !== null && state.timeLimitMs - elapsedMs <= 10000)
+		updateGoals({ wpm, accuracy })
 	}
+
+	function changeLanguage() {
+		const language = languageSelect.value
+		navigate(language ? `/exercise?drill&language=${language}` : '/exercise?drill')
+	}
+
+	if (source.pack) {
+		const back = container.querySelector('.run-back')
+		back.href = '/packs'
+		back.textContent = '← Packs'
+	}
+
+	pauseButton.addEventListener('click', () => {
+		pauseButton.blur()
+		togglePause()
+	})
+
+	languagePicker.hidden = !source.drill
+	languageSelect.value = source.language ?? ''
+	languageSelect.addEventListener('change', changeLanguage)
 
 	restartButton.addEventListener('click', () => {
 		restartButton.blur()

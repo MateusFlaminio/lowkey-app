@@ -1,12 +1,200 @@
-.typing-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 2.5rem;
+/* header shared by the test and race screens: back link, title, counters and buttons */
+main:has(.run-header) {
+	padding-top: 0;
+}
 
-	.stat-strip {
-		flex: 1;
-		max-width: 40rem;
+.run-header {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: start;
+	gap: 1rem;
+
+	.run-back {
+		justify-self: start;
+		margin-top: 12px;
+		color: var(--color-ink-soft);
+		font-size: 12px;
+		font-weight: bold;
+		line-height: 14px;
+		letter-spacing: 2px;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.run-title {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2px;
+
+		h1 {
+			margin: 0;
+			font: italic bold 22px/28px var(--font-serif);
+			letter-spacing: -0.2px;
+		}
+	}
+}
+
+.run-controls {
+	display: flex;
+	justify-self: end;
+	gap: 8px;
+}
+
+.run-counters {
+	display: flex;
+	border: 1px solid var(--color-ink);
+
+	div {
+		display: flex;
+		flex-direction: column-reverse;
+		align-items: center;
+		min-width: 3.5rem;
+		padding: 5px 12px;
+
+		& + div {
+			border-left: 1px solid var(--color-ink);
+		}
+	}
+
+	dd {
+		font: bold 15px/22px var(--font-mono);
+		white-space: nowrap;
+	}
+
+	dt {
+		color: var(--color-ink-soft);
+		font: bold 11px/14px var(--font-mono);
+		letter-spacing: 2px;
+		text-transform: uppercase;
+	}
+}
+
+.run-button {
+	width: 42px;
+	height: 42px;
+	padding: 0;
+	border: 1px solid var(--color-ink);
+	border-radius: 0;
+	background: transparent;
+	color: var(--color-ink);
+	font-size: 15px;
+	letter-spacing: 0;
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
+.drill-language {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-ink-soft);
+	font: bold 11px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+
+	&[hidden] {
+		display: none;
+	}
+
+	/* base-select lets the open list be styled too */
+	select,
+	select::picker(select) {
+		appearance: base-select;
+	}
+
+	select {
+		align-items: center;
+		gap: 8px;
+		min-height: 0;
+		padding: 2px 10px;
+		border: 1px solid var(--color-ink);
+		border-radius: 0;
+		background: transparent;
+		color: var(--color-ink);
+		font: italic 15px/22px var(--font-serif);
+		letter-spacing: 0;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--color-sheet);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-red);
+			outline-offset: 2px;
+		}
+	}
+
+	select::picker-icon {
+		content: '▾';
+		font: bold 15px/22px var(--font-mono);
+	}
+
+	select::picker(select) {
+		margin-top: 4px;
+		padding: 4px 0;
+		border: 1px solid var(--color-ink);
+		border-radius: 0;
+		background: var(--color-sheet);
+		box-shadow: 0 12px 18px rgb(64 46 20 / 16%);
+	}
+
+	option {
+		min-height: 0;
+		padding: 6px 14px;
+		color: var(--color-ink);
+		font: italic 15px/22px var(--font-serif);
+		letter-spacing: 0;
+		text-transform: none;
+		cursor: pointer;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--color-highlight);
+			outline: none;
+		}
+
+		&:checked {
+			color: var(--color-red);
+		}
+
+		&::checkmark {
+			display: none;
+		}
+	}
+}
+
+.star-goals {
+	display: flex;
+	justify-content: center;
+	gap: 26px;
+	min-height: 22px;
+	margin-top: 12px;
+	list-style: none;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--color-ink-faint);
+		font: bold 11px/14px var(--font-mono);
+		letter-spacing: 2px;
+		text-transform: uppercase;
+
+		&.met {
+			color: var(--color-ink);
+
+			&::after {
+				content: '✓';
+				color: var(--color-green);
+				font-size: 15px;
+				line-height: 22px;
+			}
+		}
 	}
 }
 
@@ -15,7 +203,7 @@
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	justify-content: space-between;
+	justify-content: flex-end;
 	gap: 1.5rem;
 	width: 900px;
 	max-width: 80%;
@@ -26,8 +214,28 @@
 	filter: drop-shadow(0 18px 18px rgb(64 46 20 / 16%)) drop-shadow(0 2px 1.5px rgb(64 46 20 / 10%));
 }
 
+/* status messages sit at the top of the page, the text at the bottom */
+.sheet > .typing-hint {
+	margin-bottom: auto;
+}
+
+.typos-note {
+	color: var(--color-red);
+	font: bold 11px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	white-space: pre;
+	transform: rotate(3deg);
+}
+
+.sheet > .typos-note {
+	position: absolute;
+	top: 22px;
+	right: 72px;
+}
+
 .typing-text {
-	color: var(--color-ink-faint);
+	color: var(--color-ink-untyped);
 	font-family: var(--font-typewriter);
 	font-size: 32px;
 	line-height: 48px;
@@ -45,7 +253,9 @@
 	}
 
 	span.current {
-		background: var(--color-highlight);
+		color: var(--color-red);
+		text-decoration: underline 3px;
+		text-underline-offset: 5px;
 	}
 
 	&.timed {
@@ -256,6 +466,28 @@ main:has(.typewriter) {
 	}
 }
 
+.key-tag {
+	position: absolute;
+	top: 22px;
+	left: 50%;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 14px 5px 10px;
+	border-radius: 2px;
+	background: var(--color-sheet);
+	font: bold 11px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: translateX(-50%) rotate(1.5deg);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
 /* focusable but never seen, display: none would stop it from taking text */
 .typing-input {
 	position: fixed;
@@ -265,4 +497,60 @@ main:has(.typewriter) {
 	height: 1px;
 	opacity: 0;
 	pointer-events: none;
+}
+
+.typewriter .keyboard {
+	zoom: min(var(--width-zoom, 1), var(--height-zoom, 1));
+}
+
+@media (max-width: 66rem) {
+	.typewriter {
+		--width-zoom: 0.9;
+
+		.machine-body {
+			padding-inline: 12px;
+		}
+	}
+}
+
+@media (max-width: 54rem) {
+	.typewriter {
+		--width-zoom: 0.8;
+
+		.sheet {
+			max-width: 90%;
+			padding-inline: 40px;
+		}
+
+		.sheet > .typos-note {
+			right: 40px;
+		}
+	}
+}
+
+@media (max-width: 48rem) {
+	.typewriter {
+		--width-zoom: 0.7;
+	}
+}
+
+@media (max-height: 50rem) {
+	.typewriter {
+		--height-zoom: 0.8;
+		padding-top: 0.75rem;
+
+		.sheet {
+			min-height: 220px;
+			padding-top: 24px;
+			padding-bottom: 52px;
+		}
+
+		.machine-body {
+			padding-bottom: 16px;
+
+			.brass-trim {
+				margin-bottom: 16px;
+			}
+		}
+	}
 }

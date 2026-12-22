@@ -55,9 +55,10 @@ async function render() {
 	navElement.classList.toggle('signed-out', !needsLogin)
 
 
+	const current = new URLSearchParams(location.search).has('drill') ? '/exercise?drill' : path
 	const navLinks = document.querySelectorAll('nav a')
 	for (const link of navLinks) {
-		link.ariaCurrent = link.getAttribute('href') === path ? 'page' : null
+		link.ariaCurrent = link.getAttribute('href') === current ? 'page' : null
 	}
 
 	if (script) {

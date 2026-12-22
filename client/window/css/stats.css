@@ -406,3 +406,37 @@ main:has(.stats) {
 		line-height: 22px;
 	}
 }
+
+@media (max-width: 62rem) {
+	.ledger {
+		padding-inline: 20px;
+	}
+
+	.ledger-row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.errata {
+		flex: none;
+	}
+
+	.heatmap {
+		align-items: center;
+
+		header {
+			align-self: stretch;
+		}
+	}
+}
+
+@media (max-width: 54rem) {
+	.kpis {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.heat-keyboard {
+		zoom: 0.7;
+	}
+}

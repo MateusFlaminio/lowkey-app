@@ -69,15 +69,20 @@ function createPackItem(page, pack) {
 	const visibility = pack.isPublic ? 'public' : 'private'
 	item.querySelector('.pack-info').textContent = `${language} · ${texts} · ${visibility}`
 
+	item.querySelector('.pack-words').href = `/exercise?${new URLSearchParams({ pack: pack._id, mode: 'words' })}`
 	item.querySelector('.pack-race').href = `/race?${new URLSearchParams({ pack: pack._id })}`
 	item.querySelector('.pack-leaderboard').href = `/leaderboard?${new URLSearchParams({ pack: pack._id })}`
 
 	const editButton = item.querySelector('.pack-edit')
+	const deleteButton = item.querySelector('.pack-delete')
 	if (pack.ownerId === page.userId) {
 		editButton.addEventListener('click', () => editPack(page, pack._id))
+		deleteButton.addEventListener('click', () => confirmDelete(page, deleteButton, pack._id))
+		deleteButton.addEventListener('blur', () => deleteButton.textContent = 'Delete')
 	}
 	else {
 		editButton.remove()
+		deleteButton.remove()
 	}
 
 	const forkButton = item.querySelector('.pack-fork-button')
@@ -105,6 +110,30 @@ async function forkPack(page, id) {
 
 	await showPacks(page)
 	editPack(page, data._id)
+}
+
+// the first click asks, the second one deletes
+function confirmDelete(page, button, id) {
+	if (button.textContent === 'Delete') {
+		button.textContent = 'Sure?'
+		return
+	}
+
+	button.disabled = true
+	deletePack(page, id)
+}
+
+async function deletePack(page, id) {
+	const { status, data } = await api.deletePack(id)
+
+	if (status === 401) return logOut(page)
+
+	if (status !== 204) {
+		page.container.querySelector('.packs-status').textContent = data.error
+		return
+	}
+
+	await showPacks(page)
 }
 
 function logOut({ navigate }) {
