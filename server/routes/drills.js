@@ -1,7 +1,7 @@
 const { db } = require('../db')
 const { sendJSON, getSessionUser } = require('../utils')
+const { MIN_ATTEMPTS } = require('./keystats')
 
-const MIN_ATTEMPTS = 5
 const TARGET_COUNT = 5
 const DRILL_WORDS = 20
 
