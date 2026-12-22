@@ -49,7 +49,7 @@ async function saveResult(message, response) {
 	}
 
 	if (!source.level) {
-		await resultsCollection.insertOne(result)
+		await insertResult(result, body.keyStats)
 		await recordKeyStats(user._id, body.keyStats)
 		return sendJSON(response, 201, result)
 	}
@@ -69,7 +69,7 @@ async function saveResult(message, response) {
 		{ sort: { level: 1 }, projection: { level: 1 } }
 	)
 
-	await resultsCollection.insertOne(result)
+	await insertResult(result, body.keyStats)
 	await recordKeyStats(user._id, body.keyStats)
 
 	return sendJSON(response, 201, {
@@ -82,6 +82,20 @@ async function saveResult(message, response) {
 	})
 }
 
+async function insertResult(result, keyStats) {
+	const document = { ...result }
+
+	if (keyStats) {
+		document.keyStats = {
+			keys: keyStats.keys.map(({ key, hits, misses }) => ({ key, hits, misses })),
+			slips: keyStats.slips.map(({ key, struck, count }) => ({ key, struck, count }))
+		}
+	}
+
+	await resultsCollection.insertOne(document)
+	result._id = document._id
+}
+
 async function getResult(message, response, url, params) {
 	const user = await getSessionUser(message)
 
@@ -90,7 +104,7 @@ async function getResult(message, response, url, params) {
 	}
 
 	const result = ObjectId.isValid(params.id)
-		? await resultsCollection.findOne({ _id: new ObjectId(params.id), userId: user._id })
+		? await resultsCollection.findOne({ _id: new ObjectId(params.id), userId: user._id }, { projection: { keyStats: 0 } })
 		: null
 
 	if (!result) {
@@ -186,9 +200,9 @@ async function getSummary(message, response) {
 	})
 }
 
-async function countStars(userId) {
+async function countStars(userId, before) {
 	const [earned] = await resultsCollection.aggregate([
-		{ $match: { userId, source: 'level' } },
+		{ $match: { userId, source: 'level', ...(before && { createdAt: { $lt: before } }) } },
 		{ $group: { _id: '$level', stars: { $max: '$stars' } } },
 		{ $group: { _id: null, stars: { $sum: '$stars' } } }
 	]).toArray()
@@ -255,4 +269,4 @@ function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
 	}
 }
 
-module.exports = { saveResult, getResult, listLevels, getSummary }
+module.exports = { saveResult, getResult, listLevels, getSummary, countStars }

@@ -52,6 +52,10 @@ function resolve(char) {
 	return { keys, shift }
 }
 
+export function physicalKey(char) {
+	return resolve(char).keys.at(-1)
+}
+
 export function createKeyboard(element, { hints = false } = {}) {
 	const keys = new Map()
 	const pressTimers = new Map()

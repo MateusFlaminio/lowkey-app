@@ -9,6 +9,7 @@ async function seed() {
 	await db.collection('texts').createIndex({ packId: 1 })
 	await db.collection('levels').createIndex({ level: 1 }, { unique: true }, undefined)
 	await db.collection('results').createIndex({ userId: 1, source: 1, level: 1 })
+	await db.collection('results').createIndex({ userId: 1, createdAt: 1 })
 	await db.collection('sessions').createIndex({ tokenHash: 1 })
 	await db.collection('sessions').createIndex({ createdAt: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 }, undefined)
 
