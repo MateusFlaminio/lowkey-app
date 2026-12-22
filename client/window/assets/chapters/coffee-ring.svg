@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="130" height="120" viewBox="0 0 130 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_278" fill="white">
+<path d="M130 60C130 93.1371 100.899 120 65 120C29.1015 120 0 93.1371 0 60C0 26.8629 29.1015 0 65 0C100.899 0 130 26.8629 130 60Z"/>
+</mask>
+<ellipse id="Coffee ring" cx="65" cy="60" rx="65" ry="60" stroke-width="12" stroke="#7A4E22" stroke-opacity="0.08" mask="url(#stroke0_0_278)"/>
+</svg>

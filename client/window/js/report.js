@@ -26,7 +26,7 @@ export function showReport(dialog, result, missed, onRetype) {
 		next.href = `/exercise?${new URLSearchParams({ level: result.nextLevel })}`
 	}
 	else {
-		next.textContent = 'Contents  →'
+		next.textContent = 'Chapters  →'
 		next.href = '/'
 	}
 

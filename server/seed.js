@@ -42,8 +42,8 @@ async function seed() {
 		}
 	}
 
-	for (const { level, content, goals, timeLimit } of levels) {
-		const fields = { content, goals, wordCount: content.split(/\s+/).length }
+	for (const { level, name, content, goals, timeLimit } of levels) {
+		const fields = { name, content, goals, wordCount: content.split(/\s+/).length }
 
 		await db.collection('levels').updateOne(
 			{ level },
