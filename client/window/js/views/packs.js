@@ -1,28 +1,53 @@
+import { openPackDialog } from '../pack-dialog.js'
+
 const LANGUAGE_NAMES = { en: 'English', pt: 'Portuguese' }
 
 export async function setup(container, navigate) {
-	const statusElement = container.querySelector('.packs-status')
-	const listElement = container.querySelector('.pack-list')
-	const template = container.querySelector('.pack-template')
+	const page = { container, navigate, packs: [], userId: null }
 
-	const { status, data } = await api.listPacks()
+	container.querySelector('.pack-search').addEventListener('input', () => renderPacks(page))
+	container.querySelector('.new-pack').addEventListener('click', () => editPack(page))
 
-	if (status === 401) {
-		localStorage.removeItem('token')
-		return navigate('/login')
-	}
+	await showPacks(page)
+}
+
+async function showPacks(page) {
+	const [me, { status, data }] = await Promise.all([api.getMe(), api.listPacks()])
+
+	if (me.status === 401 || status === 401) return logOut(page)
 
 	if (status !== 200) {
-		statusElement.textContent = data.error
+		page.container.querySelector('.packs-status').textContent = data.error
 		return
 	}
 
-	statusElement.textContent = data.length === 0 ? 'No packs yet.' : ''
-	listElement.replaceChildren(...data.map(pack => createPackItem(template, pack)))
+	page.packs = data
+	page.userId = me.data._id
+	renderPacks(page)
 }
 
-function createPackItem(template, pack) {
-	const item = template.content.cloneNode(true)
+function renderPacks(page) {
+	const { container, packs } = page
+	const statusElement = container.querySelector('.packs-status')
+	const query = container.querySelector('.pack-search').value.trim().replace(/^@/, '')
+	const found = packs.filter(pack => matches(pack, query))
+
+	statusElement.textContent = ''
+	if (found.length === 0) {
+		statusElement.textContent = packs.length === 0 ? 'No packs yet.' : 'No packs match your search.'
+	}
+
+	container.querySelector('.pack-list').replaceChildren(...found.map(pack => createPackItem(page, pack)))
+}
+
+function matches({ name, ownerName, ownerUsername }, query) {
+	const simplify = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+	return [name, ownerName, ownerUsername].some(text => simplify(text ?? '').includes(simplify(query)))
+}
+
+function createPackItem(page, pack) {
+	const item = page.container.querySelector('.pack-template').content.cloneNode(true)
 
 	const nameElement = item.querySelector('.pack-name')
 	nameElement.textContent = pack.name
@@ -44,5 +69,42 @@ function createPackItem(template, pack) {
 	const visibility = pack.isPublic ? 'public' : 'private'
 	item.querySelector('.pack-info').textContent = `${language} · ${texts} · ${visibility}`
 
+	const editButton = item.querySelector('.pack-edit')
+	if (pack.ownerId === page.userId) {
+		editButton.addEventListener('click', () => editPack(page, pack._id))
+	}
+	else {
+		editButton.remove()
+	}
+
+	const forkButton = item.querySelector('.pack-fork-button')
+	forkButton.addEventListener('click', () => {
+		forkButton.disabled = true
+		forkPack(page, pack._id)
+	})
+
 	return item
+}
+
+function editPack(page, id) {
+	openPackDialog({ id, navigate: page.navigate, onSaved: () => showPacks(page) })
+}
+
+async function forkPack(page, id) {
+	const { status, data } = await api.forkPack(id)
+
+	if (status === 401) return logOut(page)
+
+	if (status !== 201) {
+		page.container.querySelector('.packs-status').textContent = data.error
+		return
+	}
+
+	await showPacks(page)
+	editPack(page, data._id)
+}
+
+function logOut({ navigate }) {
+	localStorage.removeItem('token')
+	navigate('/login')
 }
