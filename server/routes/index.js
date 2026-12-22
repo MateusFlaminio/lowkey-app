@@ -4,6 +4,7 @@ const drills = require('./drills')
 const packs = require('./packs')
 const texts = require('./texts')
 const results = require('./results')
+const keystats = require('./keystats')
 
 // each key is "METHOD /path"
 module.exports = {
@@ -13,6 +14,7 @@ module.exports = {
 	'POST /api/auth/logout': auth.logout,
 	'GET /api/auth/me': auth.getMe,
 	'GET /api/drills': drills.getDrill,
+	'GET /api/keystats': keystats.getKeyStats,
 	'GET /api/packs': packs.listPacks,
 	'POST /api/packs': packs.createPack,
 	'GET /api/packs/:id': packs.getPack,

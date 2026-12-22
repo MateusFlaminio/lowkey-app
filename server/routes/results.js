@@ -2,6 +2,7 @@ const { ObjectId } = require('mongodb')
 const { db } = require('../db')
 const { sendJSON, readJSON, getSessionUser } = require('../utils')
 const { findVisiblePack } = require('./packs')
+const { validateKeyStats, recordKeyStats } = require('./keystats')
 
 const MODES = ['text', 'words']
 const MAX_DURATION_MS = 60 * 60 * 1000
@@ -17,7 +18,7 @@ async function saveResult(message, response) {
 	}
 
 	const body = await readJSON(message)
-	const error = validateCounts(body)
+	const error = validateCounts(body) ?? validateKeyStats(body.keyStats, body)
 
 	if (error) {
 		return sendJSON(response, 400, { error })
@@ -49,6 +50,7 @@ async function saveResult(message, response) {
 
 	if (!source.level) {
 		await resultsCollection.insertOne(result)
+		await recordKeyStats(user._id, body.keyStats)
 		return sendJSON(response, 201, result)
 	}
 
@@ -68,6 +70,7 @@ async function saveResult(message, response) {
 	)
 
 	await resultsCollection.insertOne(result)
+	await recordKeyStats(user._id, body.keyStats)
 
 	return sendJSON(response, 201, {
 		...result,

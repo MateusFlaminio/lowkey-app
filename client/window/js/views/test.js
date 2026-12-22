@@ -29,6 +29,15 @@ function fetchText(source) {
 		: api.getLevelText(source.level)
 }
 
+function toKey(char) {
+	const lower = char.toLowerCase()
+	return [...lower].length === 1 ? lower : char
+}
+
+function isLetter(char) {
+	return /\p{L}/u.test(char)
+}
+
 export function setup(container, navigate) {
 	const textElement = container.querySelector('.typing-text')
 	const hintElement = container.querySelector('.typing-hint')
@@ -73,6 +82,8 @@ export function setup(container, navigate) {
 			keystrokes: 0,
 			mistakes: 0,
 			missed: new Map(),
+			keyStats: { keys: new Map(), pairs: new Map(), slips: new Map() },
+			lastKeyTime: null,
 			startTime: null,
 			endTime: null
 		}
@@ -143,12 +154,47 @@ export function setup(container, navigate) {
 			state.mistakes++
 			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
 		}
+		recordKeystroke(expected, char)
 		keyboard.press(char, char === expected)
 
 		state.typed += char
 		updateText()
 
 		if (state.typed.length === state.text.length) finish()
+	}
+
+	function recordKeystroke(expected, char) {
+		const now = Date.now()
+		const elapsedMs = now - (state.lastKeyTime ?? state.startTime)
+		const hit = char === expected
+		const previous = state.text[state.typed.length - 1]
+		const { keys, pairs, slips } = state.keyStats
+
+		state.lastKeyTime = now
+		score(keys, toKey(expected), hit, elapsedMs)
+
+		if (previous && isLetter(previous) && isLetter(expected)) {
+			score(pairs, toKey(previous) + toKey(expected), hit, elapsedMs)
+		}
+
+		if (!hit) {
+			const slip = JSON.stringify([expected, char])
+			slips.set(slip, (slips.get(slip) ?? 0) + 1)
+		}
+	}
+
+	function score(stats, key, hit, elapsedMs) {
+		const entry = stats.get(key) ?? { key, hits: 0, misses: 0, totalMs: 0 }
+
+		if (hit) {
+			entry.hits++
+			entry.totalMs += elapsedMs
+		}
+		else {
+			entry.misses++
+		}
+
+		stats.set(key, entry)
 	}
 
 	function isTimeUp() {
@@ -179,7 +225,15 @@ export function setup(container, navigate) {
 			durationMs: finished.endTime - finished.startTime,
 			keystrokes: finished.keystrokes,
 			mistakes: finished.mistakes,
-			correctChars: countCorrect()
+			correctChars: countCorrect(),
+			keyStats: {
+				keys: [...finished.keyStats.keys.values()],
+				pairs: [...finished.keyStats.pairs.values()],
+				slips: [...finished.keyStats.slips].map(([slip, count]) => {
+					const [key, struck] = JSON.parse(slip)
+					return { key, struck, count }
+				})
+			}
 		})
 
 		// the user may have restarted or left while the result was saving

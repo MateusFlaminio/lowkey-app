@@ -9,14 +9,11 @@ const profile = {
 		{ id: 'clack', label: 'Typewriter clack sounds', on: true },
 		{ id: 'bell', label: 'Bell at the end of a line', on: true },
 		{ id: 'hints', label: 'Finger hints above the keys', on: true }
-	],
-	missedKeys: [
-		{ key: ';', rate: 14 },
-		{ key: "'", rate: 12 },
-		{ key: 'P', rate: 9 }
 	]
 }
 
+const MISSED_SHOWN = 3
+const KEY_NAMES = { ' ': '␣' }
 const PACKS_PER_PAGE = 6
 const LAYOUTS = ['QWERTY', 'AZERTY', 'QWERTZ', 'Dvorak']
 
@@ -30,11 +27,10 @@ export async function setup(container, navigate) {
 
 	renderLayout($('.layout'))
 	renderPreferences($('.toggles'))
-	renderMissedKeys($('.missed-keys'))
 
-	const [me, summary] = await Promise.all([api.getMe(), api.getSummary()])
+	const [me, summary, keyStats] = await Promise.all([api.getMe(), api.getSummary(), api.getKeyStats(MISSED_SHOWN)])
 
-	if (me.status === 401 || summary.status === 401) {
+	if ([me, summary, keyStats].some(({ status }) => status === 401)) {
 		localStorage.removeItem('token')
 		return navigate('/login')
 	}
@@ -49,6 +45,10 @@ export async function setup(container, navigate) {
 
 	if (summary.status === 200) {
 		renderSummary($, summary.data)
+	}
+
+	if (keyStats.status === 200) {
+		renderMissedKeys($('.missed-keys'), keyStats.data.keys)
 	}
 
 	$('.new-pack').addEventListener('click', () => {
@@ -124,16 +124,24 @@ function renderPreferences(list) {
 	}))
 }
 
-function renderMissedKeys(list) {
-	list.replaceChildren(...profile.missedKeys.map(({ key, rate }) => {
+function renderMissedKeys(list, keys) {
+	if (keys.length === 0) {
+		const item = document.createElement('li')
+		item.className = 'caps'
+		item.textContent = 'Not enough tests yet'
+		list.replaceChildren(item)
+		return
+	}
+
+	list.replaceChildren(...keys.map(({ key, rate }) => {
 		const item = document.createElement('li')
 		const keyCap = document.createElement('span')
 		const percent = document.createElement('span')
 
 		keyCap.className = 'key mini'
-		keyCap.textContent = key
+		keyCap.textContent = KEY_NAMES[key] ?? key.toUpperCase()
 		percent.className = 'caps'
-		percent.textContent = `${rate}%`
+		percent.textContent = `${Math.round(rate * 100)}%`
 
 		item.append(keyCap, percent)
 		return item
