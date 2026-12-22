@@ -1,6 +1,7 @@
 const { db } = require('../db')
 const { sendJSON, getSessionUser } = require('../utils')
 const { findVisiblePack } = require('./packs')
+const { isLevelUnlocked } = require('./results')
 
 const MODES = ['text', 'words']
 const WORD_COUNT = 25
@@ -68,6 +69,10 @@ async function getLevelText(message, response, url) {
 
 	if (!levelText) {
 		return sendJSON(response, 404, { error: 'Level not found' })
+	}
+
+	if (!await isLevelUnlocked(level, user._id)) {
+		return sendJSON(response, 403, { error: 'Finish the previous level to unlock this one' })
 	}
 
 	return sendJSON(response, 200, levelText)
