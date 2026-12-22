@@ -226,3 +226,14 @@ main:has(.typewriter) {
 		color: var(--color-sheet);
 	}
 }
+
+/* focusable but never seen, display: none would stop it from taking text */
+.typing-input {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}

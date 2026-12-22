@@ -36,6 +36,7 @@ export function setup(container, navigate) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const inputElement = container.querySelector('.typing-input')
 	const reportDialog = container.querySelector('.report')
 	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
@@ -91,6 +92,8 @@ export function setup(container, navigate) {
 			: 'Start typing to begin.'
 		updateText()
 		updateStats()
+		inputElement.value = ''
+		focusInput()
 	}
 
 	function handleKeydown(event) {
@@ -101,10 +104,26 @@ export function setup(container, navigate) {
 		}
 
 		if (event.ctrlKey || event.metaKey || event.altKey) return
-		if (!state || state.endTime) return
+		if (reportDialog.open) return
 
-		if (event.key.length !== 1) return
-		event.preventDefault()
+		// brings typing back to the field after a click somewhere else took the focus
+		if (event.key.length === 1 || event.key === 'Dead') focusInput()
+	}
+
+	function focusInput() {
+		inputElement.focus({ preventScroll: true })
+	}
+
+	function handleInput(event) {
+		// an accent still waiting for its letter is not typed yet
+		if (event.isComposing) return
+
+		for (const char of inputElement.value) typeChar(char)
+		inputElement.value = ''
+	}
+
+	function typeChar(char) {
+		if (!state || state.endTime) return
 
 		if (state.startTime && isTimeUp()) return finish()
 
@@ -120,13 +139,13 @@ export function setup(container, navigate) {
 
 		const expected = state.text[state.typed.length]
 		state.keystrokes++
-		if (event.key !== expected) {
+		if (char !== expected) {
 			state.mistakes++
 			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
 		}
-		keyboard.press(event.key, event.key === expected)
+		keyboard.press(char, char === expected)
 
-		state.typed += event.key
+		state.typed += char
 		updateText()
 
 		if (state.typed.length === state.text.length) finish()
@@ -251,6 +270,9 @@ export function setup(container, navigate) {
 		reset()
 	})
 
+	inputElement.addEventListener('input', handleInput)
+	inputElement.addEventListener('compositionend', handleInput)
+	inputElement.addEventListener('paste', event => event.preventDefault())
 	document.addEventListener('keydown', handleKeydown)
 	reset()
 }
