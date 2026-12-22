@@ -23,5 +23,6 @@ module.exports = {
 	'GET /api/texts/level': texts.getLevelText,
 	'GET /api/levels': results.listLevels,
 	'POST /api/results': results.saveResult,
-	'GET /api/results/summary': results.getSummary
+	'GET /api/results/summary': results.getSummary,
+	'GET /api/results/:id': results.getResult
 }

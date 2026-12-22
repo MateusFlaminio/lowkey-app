@@ -18,6 +18,8 @@ export function showReport(dialog, result, missed, onRetype) {
 	renderGoals($('.report-goals'), result.goals, result.goalsMet)
 	renderMissed($('.report-missed'), missed)
 
+	$('.report-result').href = `/results/${result._id}`
+
 	const next = $('.report-next')
 	if (result.nextLevel) {
 		next.textContent = 'Next chapter  →'

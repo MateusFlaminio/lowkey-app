@@ -2,6 +2,7 @@ const routes = {
 	'/': { view: 'contents', script: 'contents', needsLogin: true },
 	'/exercise': { view: 'test', script: 'test', needsLogin: true },
 	'/packs': { view: 'packs', script: 'packs', needsLogin: true },
+	'/results/:id': { view: 'result', script: 'result', needsLogin: true },
 	'/stats': { view: 'stats', needsLogin: true },
 	'/profile': { view: 'profile', script: 'profile', needsLogin: true },
 	'/login': { view: 'login', script: 'auth', guestOnly: true },
@@ -38,7 +39,7 @@ async function render() {
 	redirect()
 
 	const path = location.pathname
-	const { view = 'not-found', script, needsLogin } = routes[path] ?? {}
+	const { view = 'not-found', script, needsLogin } = findRoute(path) ?? {}
 	const response = await fetch(`/views/${view}.html`)
 
 	const mainElement = document.querySelector('main')
@@ -59,10 +60,13 @@ async function render() {
 	}
 }
 
-// protected routes need a user, login and register are only for guests
+function findRoute(path) {
+	return routes[path.replace(/^\/results\/[^/]+$/, '/results/:id')]
+}
+
 function redirect() {
 	const loggedIn = localStorage.getItem('token') !== null
-	const route = routes[location.pathname]
+	const route = findRoute(location.pathname)
 
 	if (route?.needsLogin && !loggedIn) {
 		history.replaceState(null, '', '/login')
