@@ -1,15 +1,23 @@
 import { createKeyboard } from '../keyboard.js'
+import { formatTime } from '../format.js'
+import { showReport } from '../report.js'
 
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
-async function fetchText() {
+function getSource() {
 	const params = new URLSearchParams(location.search)
 	const pack = params.get('pack')
 
 	if (pack) {
-		return api.getText(pack, params.get('mode') ?? 'text')
+		return { pack, mode: params.get('mode') ?? 'text' }
 	}
 
-	return api.getLevelText(params.get('level') ?? '1')
+	return { level: Number(params.get('level') ?? '1') }
+}
+
+function fetchText(source) {
+	return source.pack
+		? api.getText(source.pack, source.mode)
+		: api.getLevelText(source.level)
 }
 
 export function setup(container, navigate) {
@@ -19,8 +27,10 @@ export function setup(container, navigate) {
 	const accuracyElement = container.querySelector('.accuracy')
 	const timeElement = container.querySelector('.time')
 	const restartButton = container.querySelector('.restart')
+	const reportDialog = container.querySelector('.report')
 	const keyboard = createKeyboard(container.querySelector('.keyboard'))
 
+	const source = getSource()
 	let state
 	let timer = null
 
@@ -32,7 +42,7 @@ export function setup(container, navigate) {
 		textElement.replaceChildren()
 		hintElement.textContent = 'Loading text...'
 
-		const { status, data } = await fetchText()
+		const { status, data } = await fetchText(source)
 
 		if (status === 401) {
 			localStorage.removeItem('token')
@@ -48,9 +58,11 @@ export function setup(container, navigate) {
 
 		state = {
 			text: data.content,
+			timeLimitMs: data.timeLimit ? data.timeLimit * 1000 : null,
 			typed: '',
 			keystrokes: 0,
 			mistakes: 0,
+			missed: new Map(),
 			startTime: null,
 			endTime: null
 		}
@@ -60,8 +72,12 @@ export function setup(container, navigate) {
 			span.textContent = char
 			return span
 		}))
+		textElement.classList.toggle('timed', state.timeLimitMs !== null)
+		textElement.scrollTop = 0
 
-		hintElement.textContent = 'Start typing to begin.'
+		hintElement.textContent = state.timeLimitMs
+			? `Timed test: type as much as you can in ${formatTime(state.timeLimitMs)}. Start typing to begin.`
+			: 'Start typing to begin.'
 		updateText()
 		updateStats()
 	}
@@ -79,18 +95,24 @@ export function setup(container, navigate) {
 		if (event.key.length !== 1) return
 		event.preventDefault()
 
+		if (state.startTime && isTimeUp()) return finish()
+
 		if (!state.startTime) {
 			state.startTime = Date.now()
 			hintElement.textContent = ''
 			timer = setInterval(() => {
 				if (!textElement.isConnected) return clearInterval(timer)
+				if (isTimeUp()) return finish()
 				updateStats()
-			}, 250)
+			}, 100)
 		}
 
 		const expected = state.text[state.typed.length]
 		state.keystrokes++
-		if (event.key !== expected) state.mistakes++
+		if (event.key !== expected) {
+			state.mistakes++
+			state.missed.set(expected, (state.missed.get(expected) ?? 0) + 1)
+		}
 		keyboard.press(event.key, event.key === expected)
 
 		state.typed += event.key
@@ -99,12 +121,58 @@ export function setup(container, navigate) {
 		if (state.typed.length === state.text.length) finish()
 	}
 
-	function finish() {
-		state.endTime = Date.now()
+	function isTimeUp() {
+		return state.timeLimitMs !== null && Date.now() - state.startTime >= state.timeLimitMs
+	}
+
+	async function finish() {
+		if (state.endTime) return
+
+		state.endTime = state.timeLimitMs
+			? Math.min(Date.now(), state.startTime + state.timeLimitMs)
+			: Date.now()
 		clearInterval(timer)
 		timer = null
 		updateStats()
-		hintElement.textContent = 'Done! Press Restart to try another text.'
+		hintElement.textContent = isTimeUp() ? 'Time is up! Saving result...' : 'Saving result...'
+
+		const finished = state
+		const { status, data } = await api.saveResult({
+			...source,
+			durationMs: finished.endTime - finished.startTime,
+			keystrokes: finished.keystrokes,
+			mistakes: finished.mistakes,
+			correctChars: countCorrect()
+		})
+
+		// the user may have restarted or left while the result was saving
+		if (state !== finished || !textElement.isConnected) return
+
+		if (status === 401) {
+			localStorage.removeItem('token')
+			return navigate('/login')
+		}
+
+		if (status !== 201) {
+			hintElement.textContent = `Could not save result: ${data.error}`
+			return
+		}
+
+		if (source.level) {
+			hintElement.textContent = `Level ${source.level} complete! Result saved.`
+			showReport(reportDialog, data, finished.missed, reset)
+			return
+		}
+
+		hintElement.textContent = 'Done! Result saved. Press Restart to try another text.'
+	}
+
+	function countCorrect() {
+		let correctChars = 0
+		for (let i = 0; i < state.typed.length; i++) {
+			if (state.typed[i] === state.text[i]) correctChars++
+		}
+		return correctChars
 	}
 
 	function updateText() {
@@ -120,25 +188,33 @@ export function setup(container, navigate) {
 		}
 
 		keyboard.setNext(state.text[state.typed.length])
+		if (state.timeLimitMs) scrollToCurrent()
+	}
+
+	function scrollToCurrent() {
+		const current = textElement.children[state.typed.length] ?? textElement.lastElementChild
+		if (!current) return
+
+		const lineHeight = parseFloat(getComputedStyle(textElement).lineHeight)
+		textElement.scrollTop = Math.max(0, current.offsetTop - lineHeight)
 	}
 
 	function updateStats() {
 		if (!state.startTime) {
 			wpmElement.textContent = '0'
 			accuracyElement.textContent = '100%'
-			timeElement.textContent = '0s'
+			timeElement.textContent = formatTime(state.timeLimitMs ?? 0)
 			return
 		}
 
-		const elapsedMs = (state.endTime ?? Date.now()) - state.startTime
+		const elapsedMs = Math.min(
+			(state.endTime ?? Date.now()) - state.startTime,
+			state.timeLimitMs ?? Infinity
+		)
 		const minutes = elapsedMs / 60000
 
 		// standard WPM: a "word" is 5 characters, only correct characters count
-		let correctChars = 0
-		for (let i = 0; i < state.typed.length; i++) {
-			if (state.typed[i] === state.text[i]) correctChars++
-		}
-
+		const correctChars = countCorrect()
 		const wpm = minutes > 0 ? Math.round(correctChars / 5 / minutes) : 0
 		const accuracy = state.keystrokes > 0
 			? Math.round((state.keystrokes - state.mistakes) / state.keystrokes * 100)
@@ -146,7 +222,10 @@ export function setup(container, navigate) {
 
 		wpmElement.textContent = wpm
 		accuracyElement.textContent = `${accuracy}%`
-		timeElement.textContent = `${Math.floor(elapsedMs / 1000)}s`
+		timeElement.textContent = state.timeLimitMs
+			? formatTime(Math.ceil((state.timeLimitMs - elapsedMs) / 1000) * 1000)
+			: formatTime(elapsedMs)
+		timeElement.classList.toggle('running-out', state.timeLimitMs !== null && state.timeLimitMs - elapsedMs <= 10000)
 	}
 
 	restartButton.addEventListener('click', () => {

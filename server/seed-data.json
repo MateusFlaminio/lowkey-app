@@ -77,43 +77,103 @@
 	"levels": [
 		{
 			"level": 1,
-			"content": "a lad asks dad as a gal falls; dad has a flask; all lads add salads"
+			"content": "a lad asks dad as a gal falls; dad has a flask; all lads add salads",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 2,
-			"content": "we tried to write it out quietly; your sister ate their two pies at the party"
+			"content": "we tried to write it out quietly; your sister ate their two pies at the party",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 3,
-			"content": "the quick brown fox jumps over the lazy dog while my cat naps in the warm sun by the window"
+			"content": "the quick brown fox jumps over the lazy dog while my cat naps in the warm sun by the window",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 4,
-			"content": "Maria lives in Lisbon. She takes the tram to work every morning. On Fridays she visits her brother in Porto."
+			"content": "Maria lives in Lisbon. She takes the tram to work every morning. On Fridays she visits her brother in Porto.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 5,
-			"content": "After lunch, we walked to the park, sat on a bench, and watched the ducks, the dogs, and the children playing near the lake."
+			"content": "After lunch, we walked to the park, sat on a bench, and watched the ducks, the dogs, and the children playing near the lake.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 6,
-			"content": "Are you ready? Then let us begin! Remember: slow is smooth; smooth is fast. Keep going, and do not look at your hands."
+			"content": "Are you ready? Then let us begin! Remember: slow is smooth; smooth is fast. Keep going, and do not look at your hands.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 7,
-			"content": "The train leaves at 7:45 from platform 3 and arrives 2 hours later. Tickets cost 12 euros, or 9 with a student card valid until 2027."
+			"content": "The train leaves at 7:45 from platform 3 and arrives 2 hours later. Tickets cost 12 euros, or 9 with a student card valid until 2027.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 8,
-			"content": "\"Wait,\" she said (a little too loudly), \"isn't that Tom's car?\" It wasn't; Tom's car was blue, and this one was 'almost' green."
+			"content": "\"Wait,\" she said (a little too loudly), \"isn't that Tom's car?\" It wasn't; Tom's car was blue, and this one was 'almost' green.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 9,
-			"content": "Email us at team@lowkey.app or call +351 912 345 678. Orders over $50 get 25% off & free shipping (use code TYPE-FAST #1)."
+			"content": "Email us at team@lowkey.app or call +351 912 345 678. Orders over $50 get 25% off & free shipping (use code TYPE-FAST #1).",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		},
 		{
 			"level": 10,
-			"content": "On 14/03/2026, the team's server crashed at 09:17 (again!). \"Who pushed to main?\" asked Ana; nobody answered. The logs showed 3,482 errors, a 99.7% CPU spike & one line: [ERROR] user_id=42 -> timeout. By 10:05 it was fixed, but the coffee machine wasn't."
+			"content": "On 14/03/2026, the team's server crashed at 09:17 (again!). \"Who pushed to main?\" asked Ana; nobody answered. The logs showed 3,482 errors, a 99.7% CPU spike & one line: [ERROR] user_id=42 -> timeout. By 10:05 it was fixed, but the coffee machine wasn't.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
+		},
+		{
+			"level": 11,
+			"timeLimit": 30,
+			"content": "The old typewriter sat on the desk by the window, its keys worn smooth by years of patient fingers. Every morning the writer would roll a fresh sheet of paper into the machine, turn the knob until the first line sat just above the bail, and begin. There was no plan, no outline, only the steady rhythm of letters striking the page. Some days the words came quickly, tumbling out faster than the carriage could return; other days each sentence had to be coaxed out slowly, one careful word at a time. Outside, the city went about its business. Buses sighed at the corner, a baker opened the shutters of the shop across the street, and pigeons gathered on the ledge to watch the world below. The writer paid them little attention. The page was the only thing that mattered, and the page was always hungry for more. By noon the wastebasket would be half full of crumpled drafts, and the desk would be covered in notes written in pencil along the margins. Lunch was usually bread and cheese, eaten standing up, with one eye still on the last paragraph. In the afternoon the light changed. It slid across the floor and climbed the wall, turning the dust in the air into tiny drifting sparks. This was the best time to work, when the street grew quiet and the only sound in the room was the clack of the keys and the soft ring of the bell at the end of each line. A good writer, an old teacher once said, is simply a reader who refuses to stop. Read everything, the teacher said: novels and newspapers, recipes and road signs, letters from friends and the backs of cereal boxes. Every sentence you read teaches you something about how sentences work. The writer had taken that advice to heart. The shelves along the walls were packed two rows deep with books, and more books were stacked on the floor, on the chairs, and even on top of the refrigerator. Visitors had to move a pile of poetry just to find somewhere to sit. Typing, too, was a skill that grew with practice. At first the fingers had wandered across the keyboard, searching for each letter, and every mistake meant reaching for the bottle of white correction fluid. Over the months the hands learned the way on their own. The left hand rested on the keys for a, s, d and f; the right hand found j, k, l and the semicolon. The little bumps on f and j guided the fingers home without a glance. Soon the eyes could stay on the page being copied while the hands did the rest, and the words seemed to flow straight from the mind onto the paper. Speed came slowly, and then all at once. One week the writer could manage thirty words a minute; a few weeks later it was forty, then fifty. But speed was never the real goal. Accuracy mattered more, because every error had to be found and fixed, and fixing errors took far longer than typing carefully in the first place. Slow is smooth, and smooth is fast, the writer liked to say. Keep a steady pace, breathe, and let the rhythm carry you forward. When evening came, the writer would pull the last sheet from the machine, read it through once, and place it face down on the growing stack beside the lamp. Then the cover went back on the typewriter, the lamp was switched off, and the room settled into darkness. Tomorrow there would be another blank page, another morning, another chance to find the right words. And so the days went by, one page at a time, until one spring afternoon the stack beside the lamp was tall enough to call a book. The writer tied it with string, carried it across town to a small publisher in a narrow building near the river, and left it on a desk covered with other people's dreams. Weeks passed without a word. The writer kept typing anyway, because that was the only thing to do. Then one rainy Tuesday a letter arrived. It was short, only three lines long, but it said everything that needed to be said: we loved it, we want to print it, please come and see us. The writer read it twice, folded it carefully, and put it in the top drawer of the desk. Then, as always, a fresh sheet of paper went into the typewriter, and the keys began to sing again.",
+			"goals": [
+				{ "stat": "accuracy", "min": 90 },
+				{ "stat": "wpm", "min": 35 },
+				{ "stat": "wpm", "min": 50 }
+			]
 		}
 	]
 }

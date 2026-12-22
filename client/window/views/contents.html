@@ -2,18 +2,16 @@
 <p><a href="/exercise">Start exercise</a></p>
 
 <h2>Levels</h2>
-<p>
-	<a href="/exercise?level=1">1</a>
-	<a href="/exercise?level=2">2</a>
-	<a href="/exercise?level=3">3</a>
-	<a href="/exercise?level=4">4</a>
-	<a href="/exercise?level=5">5</a>
-	<a href="/exercise?level=6">6</a>
-	<a href="/exercise?level=7">7</a>
-	<a href="/exercise?level=8">8</a>
-	<a href="/exercise?level=9">9</a>
-	<a href="/exercise?level=10">10</a>
-</p>
+<p class="levels-status">Loading levels...</p>
+<ol class="level-list"></ol>
+
+<template class="level-template">
+	<li class="level">
+		<a class="level-number"></a>
+		<span class="level-timed"></span>
+		<span class="level-best"></span>
+	</li>
+</template>
 
 <h2>Pack</h2>
 <form class="pack-form">

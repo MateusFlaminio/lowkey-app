@@ -2,23 +2,11 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-}
-
-.typing-stats {
-	display: flex;
 	gap: 2.5rem;
 
-	.label {
-		color: var(--color-ink-faint);
-		font-size: 0.75rem;
-		font-weight: bold;
-		letter-spacing: 0.125rem;
-		text-transform: uppercase;
-	}
-
-	.value {
-		font-family: var(--font-serif);
-		font-size: 2rem;
+	.stat-strip {
+		flex: 1;
+		max-width: 40rem;
 	}
 }
 
@@ -58,6 +46,17 @@
 	span.current {
 		background: var(--color-highlight);
 	}
+
+	&.timed {
+		position: relative;
+		max-height: calc(48px * 3);
+		overflow: hidden;
+		scroll-behavior: smooth;
+	}
+}
+
+.time.running-out {
+	color: var(--color-red);
 }
 
 .typing-hint {

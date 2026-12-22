@@ -3,6 +3,7 @@ const auth = require('./auth')
 const drills = require('./drills')
 const packs = require('./packs')
 const texts = require('./texts')
+const results = require('./results')
 
 // each key is "METHOD /path"
 module.exports = {
@@ -19,5 +20,8 @@ module.exports = {
 	'DELETE /api/packs/:id': packs.deletePack,
 	'POST /api/packs/:id/fork': packs.forkPack,
 	'GET /api/texts': texts.getText,
-	'GET /api/texts/level': texts.getLevelText
+	'GET /api/texts/level': texts.getLevelText,
+	'GET /api/levels': results.listLevels,
+	'POST /api/results': results.saveResult,
+	'GET /api/results/summary': results.getSummary
 }
