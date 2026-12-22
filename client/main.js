@@ -2,7 +2,7 @@ const { app, ipcMain, net, protocol, BrowserWindow } = require('electron')
 const path = require('path')
 const { pathToFileURL } = require('url')
 
-const SERVER_URL = process.env.SERVER_URL || 'http://localhost:3000'
+const SERVER_URL = process.env.SERVER_URL || 'http://10.17.0.223:3000'
 
 protocol.registerSchemesAsPrivileged([{
 	scheme: 'app',
