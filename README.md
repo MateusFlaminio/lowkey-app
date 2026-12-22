@@ -20,6 +20,12 @@ LowKey is a desktop typing trainer built with Electron, a Node.js server (native
 
 ![Typing test](docs/typing.png)
 
+## Requirements
+
+- Node.js 22.12 or later
+- pnpm
+- MongoDB (only to run the server locally)
+
 ## Running the Electron app
 
 ```bash
