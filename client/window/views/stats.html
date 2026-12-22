@@ -1,2 +1,69 @@
-<h1>Stats</h1>
-<p>Coming soon.</p>
+<div class="stats">
+	<header class="stats-header">
+		<div>
+			<h1>Stats</h1>
+			<p class="stats-summary"></p>
+		</div>
+
+		<div class="range" role="tablist">
+			<button type="button" role="tab" data-range="week" aria-selected="true">7 days</button>
+			<button type="button" role="tab" data-range="all" aria-selected="false">All time</button>
+		</div>
+	</header>
+
+	<section class="ledger">
+		<div class="totals">
+			<dl class="kpis"></dl>
+		</div>
+
+		<div class="ledger-row">
+			<section class="speed">
+				<header>
+					<h2 class="section-title">Speed</h2>
+					<p class="caps best-speed"></p>
+				</header>
+
+				<div class="speed-chart">
+					<div class="speed-grid">
+						<div style="--at: 0"><span class="caps">60</span><img src="/assets/stats/grid-line.svg" width="530" height="1" alt=""></div>
+						<div style="--at: 1"><span class="caps">40</span><img src="/assets/stats/grid-line.svg" width="530" height="1" alt=""></div>
+						<div style="--at: 2"><span class="caps">20</span><img src="/assets/stats/grid-line.svg" width="530" height="1" alt=""></div>
+						<div style="--at: 3"><span class="caps">0</span><img src="/assets/stats/axis-line.svg" width="530" height="1.2" alt=""></div>
+					</div>
+					<ol class="speed-bars"></ol>
+					<div class="speed-labels caps"></div>
+				</div>
+			</section>
+
+			<section class="errata">
+				<header>
+					<h2 class="section-title">Common Errors</h2>
+					<p class="caps">share of strikes in error</p>
+				</header>
+				<ul class="error-list"></ul>
+			</section>
+		</div>
+
+		<div class="ledger-row">
+			<section class="heatmap">
+				<header>
+					<h2 class="section-title">Where the ink goes wrong</h2>
+					<p class="caps">darker red = more typos</p>
+				</header>
+				<div class="keyboard heat-keyboard"></div>
+			</section>
+
+			<section class="slips">
+				<header>
+					<h2 class="section-title">Common slips</h2>
+				</header>
+				<ul class="slip-list"></ul>
+
+				<aside class="sticky-note">
+					<p>Note to self</p>
+					<p class="sticky-text"></p>
+				</aside>
+			</section>
+		</div>
+	</section>
+</div>
