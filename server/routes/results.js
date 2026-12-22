@@ -1,3 +1,4 @@
+const { ObjectId } = require('mongodb')
 const { db } = require('../db')
 const { sendJSON, readJSON, getSessionUser } = require('../utils')
 const { findVisiblePack } = require('./packs')
@@ -76,6 +77,32 @@ async function saveResult(message, response) {
 		newBest: previous !== undefined && result.wpm > previous.wpm,
 		nextLevel: next?.level ?? null
 	})
+}
+
+async function getResult(message, response, url, params) {
+	const user = await getSessionUser(message)
+
+	if (!user) {
+		return sendJSON(response, 401, { error: 'Not logged in' })
+	}
+
+	const result = ObjectId.isValid(params.id)
+		? await resultsCollection.findOne({ _id: new ObjectId(params.id), userId: user._id })
+		: null
+
+	if (!result) {
+		return sendJSON(response, 404, { error: 'Result not found' })
+	}
+
+	return sendJSON(response, 200, { ...result, name: await findSourceName(result, user) })
+}
+
+async function findSourceName({ source, level, packId }, user) {
+	const document = source === 'level'
+		? await levelsCollection.findOne({ level })
+		: await findVisiblePack(String(packId), user)
+
+	return document?.name ?? null
 }
 
 async function listLevels(message, response) {
@@ -225,4 +252,4 @@ function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
 	}
 }
 
-module.exports = { saveResult, listLevels, getSummary }
+module.exports = { saveResult, getResult, listLevels, getSummary }

@@ -14,6 +14,12 @@
 	ul {
 		list-style: none;
 	}
+
+	.report-result {
+		margin-top: 14px;
+		color: var(--color-ink-soft);
+		font-size: 13px;
+	}
 }
 
 .report-card {

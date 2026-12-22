@@ -201,7 +201,10 @@ export function setup(container, navigate) {
 			return
 		}
 
-		hintElement.textContent = 'Done! Result saved. Press Restart to try another text.'
+		const link = document.createElement('a')
+		link.href = `/results/${data._id}`
+		link.textContent = 'View result'
+		hintElement.replaceChildren('Done! Result saved. Press Restart to try another text. ', link)
 	}
 
 	function countCorrect() {

@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('api', {
 	listLevels: () => callEndpoint('GET', '/api/levels'),
 	saveResult: result => callEndpoint('POST', '/api/results', result),
 	getSummary: () => callEndpoint('GET', '/api/results/summary'),
+	getResult: id => callEndpoint('GET', `/api/results/${encodeURIComponent(id)}`),
 	getDrill: language => callEndpoint('GET', `/api/drills?${new URLSearchParams({ language: language ?? '' })}`)
 })
 
