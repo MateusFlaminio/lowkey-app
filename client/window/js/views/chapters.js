@@ -30,19 +30,12 @@ const STARS_HEIGHT = 17
 const STOP_GAP = 6
 const STOP_WIDTH = 136
 const MAP_WIDTH = 1114
+const MAP_HEIGHT = 668
+const MAP_VIEW_HEIGHT = 0.8
 const TOP_ROW_Y = 200
 
 export async function setup(container, navigate) {
-	const packForm = container.querySelector('.pack-form')
-
-	packForm.addEventListener('submit', event => {
-		event.preventDefault()
-
-		const pack = packForm.elements.pack.value.trim()
-		if (!pack) return
-
-		navigate(`/exercise?${new URLSearchParams({ pack })}`)
-	})
+	fitMap(container)
 
 	const [levels, summary] = await Promise.all([api.listLevels(), api.getSummary()])
 
@@ -66,6 +59,25 @@ export async function setup(container, navigate) {
 
 	statusElement.remove()
 	showMap(container, levels.data.slice(0, STOPS.length))
+}
+
+function fitMap(container) {
+	const page = container.querySelector('.chapters')
+	const map = container.querySelector('.map')
+
+	function resize() {
+		if (!map.isConnected) return window.removeEventListener('resize', resize)
+
+		const { paddingLeft, paddingRight } = getComputedStyle(container)
+		const width = container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+		const zoom = Math.min(window.innerHeight * MAP_VIEW_HEIGHT / MAP_HEIGHT, width / MAP_WIDTH)
+
+		map.style.zoom = zoom
+		page.style.width = `${MAP_WIDTH * zoom}px`
+	}
+
+	window.addEventListener('resize', resize)
+	resize()
 }
 
 function showSummary(container, { stars, maxStars, streakDays, avgWpm }) {
