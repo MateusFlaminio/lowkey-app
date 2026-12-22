@@ -19,6 +19,7 @@ module.exports = {
 	'GET /api/keystats': keystats.getKeyStats,
 	'GET /api/stats': stats.getStats,
 	'GET /api/leaderboard': leaderboard.getLeaderboard,
+	'GET /api/leaderboard/packs': leaderboard.listBoardPacks,
 	'GET /api/packs': packs.listPacks,
 	'POST /api/packs': packs.createPack,
 	'GET /api/packs/:id': packs.getPack,

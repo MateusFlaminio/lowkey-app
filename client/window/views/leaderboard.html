@@ -2,13 +2,13 @@
 	<header class="board-header">
 		<div>
 			<h1>Leaderboard</h1>
-			<p class="board-tagline">The fastest hands at the desk, ranked by best words per minute.</p>
+			<p class="board-tagline"></p>
 		</div>
 
 		<div class="board-filters">
-			<div class="board-tabs" role="tablist" aria-label="Board">
-				<button type="button" role="tab" aria-selected="true">Overall</button>
-				<button type="button" role="tab" aria-selected="false" disabled title="Coming soon">By pack</button>
+			<div class="board-tabs board-kinds" role="tablist" aria-label="Board">
+				<button type="button" role="tab" data-board="overall" aria-selected="true">Overall</button>
+				<button type="button" role="tab" data-board="pack" aria-selected="false">By pack</button>
 			</div>
 			<div class="board-tabs board-periods" role="tablist" aria-label="Period">
 				<button type="button" role="tab" data-range="week" aria-selected="true">This week</button>
@@ -18,20 +18,26 @@
 		</div>
 	</header>
 
+	<div class="pack-picker" hidden>
+		<span class="caps">Pack:</span>
+		<div class="pack-chips" role="tablist" aria-label="Pack"></div>
+		<a href="/packs" class="all-packs">All packs →</a>
+	</div>
+
 	<div class="board-body">
 		<div class="podium-column">
 			<ol class="podium" aria-label="Top three"></ol>
 
 			<aside class="house-rules">
 				<p class="caps">House rules</p>
-				<p class="rules-text">Your best single run on any pack counts. Runs under 90% accuracy don't. Ties go to the higher accuracy.</p>
-				<p class="rules-note">Weekly board resets Monday 00:00</p>
+				<p class="rules-text"></p>
+				<p class="rules-note"></p>
 			</aside>
 		</div>
 
 		<section class="standings">
 			<header>
-				<h2 class="section-title">Standings</h2>
+				<h2 class="section-title standings-title">Standings</h2>
 				<p class="caps writer-count"></p>
 			</header>
 

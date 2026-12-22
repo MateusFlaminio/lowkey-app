@@ -26,6 +26,7 @@ async function seed() {
 	}
 
 	const packIds = {}
+	const publicPackIds = []
 
 	for (const { owner, name, language, isPublic = true, forkOf, texts } of packs) {
 		const packId = await findOrInsert(
@@ -34,6 +35,7 @@ async function seed() {
 			{ language, isPublic, forkOf: packIds[forkOf] ?? null }
 		)
 		packIds[name] = packId
+		if (isPublic) publicPackIds.push(packId)
 
 		for (const content of texts) {
 			const wordCount = content.split(/\s+/).length
@@ -57,7 +59,7 @@ async function seed() {
 		)
 	}
 
-	await seedWriters(Object.values(packIds))
+	await seedWriters(publicPackIds)
 
 	console.log('Database seeded!')
 }

@@ -1,17 +1,20 @@
 const { db } = require('../db')
 const { sendJSON, getSessionUser } = require('../utils')
 const { isTimeZone } = require('./stats')
+const { findVisiblePack } = require('./packs')
 
 const RANGES = ['week', 'month', 'all']
 const MIN_ACCURACY = 90
 const PODIUM_SIZE = 3
 const PAGE_SIZE = 10
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const PICKER_PACKS = 6
 
 const resultsCollection = db.collection('results')
 const usersCollection = db.collection('users')
+const packsCollection = db.collection('packs')
 
-// GET /api/leaderboard?range=week|month|all&page=1&timeZone=Europe/Lisbon
+// GET /api/leaderboard?range=week|month|all&page=1&timeZone=Europe/Lisbon[&pack=<id>]
 // ranks every writer by their best run in the range; runs under 90% accuracy don't count, ties go to accuracy
 async function getLeaderboard(message, response, url) {
 	const user = await getSessionUser(message)
@@ -36,9 +39,18 @@ async function getLeaderboard(message, response, url) {
 		return sendJSON(response, 400, { error: 'page must be a positive whole number' })
 	}
 
-	const now = new Date()
-	const since = rangeStart(range, timeZone, now)
-	const ranking = await rankBestRuns(since ? { createdAt: { $gte: since } } : {})
+	const packId = url.searchParams.get('pack')
+	const pack = packId ? await findVisiblePack(packId, user) : null
+
+	if (packId && !pack) {
+		return sendJSON(response, 404, { error: 'Pack not found' })
+	}
+
+	const since = rangeStart(range, timeZone, new Date())
+	const ranking = await rankBestRuns({
+		...(since && { createdAt: { $gte: since } }),
+		...(pack && { source: 'pack', packId: pack._id })
+	})
 	const entries = ranking.map((best, index) => toEntry(best, index + 1, user._id))
 
 	const pages = Math.max(1, Math.ceil(Math.max(0, entries.length - PODIUM_SIZE) / PAGE_SIZE))
@@ -53,6 +65,7 @@ async function getLeaderboard(message, response, url) {
 
 	return sendJSON(response, 200, {
 		range,
+		pack: pack && { _id: pack._id, name: pack.name },
 		total: entries.length,
 		page,
 		pages,
@@ -60,6 +73,32 @@ async function getLeaderboard(message, response, url) {
 		rows,
 		me
 	})
+}
+
+// GET /api/leaderboard/packs: the most raced packs the writer can see, for the pack picker
+async function listBoardPacks(message, response) {
+	const user = await getSessionUser(message)
+
+	if (!user) {
+		return sendJSON(response, 401, { error: 'Not logged in' })
+	}
+
+	const [packs, runs] = await Promise.all([
+		packsCollection.find({ $or: [{ isPublic: true }, { ownerId: user._id }] }, { projection: { name: 1 } }).toArray(),
+		resultsCollection.aggregate([
+			{ $match: { source: 'pack' } },
+			{ $group: { _id: '$packId', runs: { $sum: 1 } } }
+		]).toArray()
+	])
+
+	const runsByPack = new Map(runs.map(({ _id, runs }) => [String(_id), runs]))
+
+	const popular = packs
+		.map(({ _id, name }) => ({ _id, name, runs: runsByPack.get(String(_id)) ?? 0 }))
+		.sort((a, b) => b.runs - a.runs || a.name.localeCompare(b.name))
+		.slice(0, PICKER_PACKS)
+
+	return sendJSON(response, 200, popular)
 }
 
 // each writer's single best run, then writers sorted by it
@@ -143,4 +182,4 @@ function dateParts(date, timeZone, extra) {
 		.map(({ type, value }) => [type, type === 'weekday' ? value : Number(value)]))
 }
 
-module.exports = { getLeaderboard }
+module.exports = { getLeaderboard, listBoardPacks }

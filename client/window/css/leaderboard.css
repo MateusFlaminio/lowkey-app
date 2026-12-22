@@ -2,6 +2,10 @@ body:has(.leaderboard) {
 	background: var(--color-paper) url('/assets/leaderboard/grain.svg') top / cover;
 }
 
+body:has(.leaderboard.by-pack) {
+	background-image: url('/assets/leaderboard/grain-pack.svg');
+}
+
 main:has(.leaderboard) {
 	padding-top: 0.5rem;
 }
@@ -96,6 +100,55 @@ main:has(.leaderboard) {
 	&.board-periods button {
 		font-size: 10px;
 	}
+}
+
+.pack-picker {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.pack-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+
+	button {
+		height: auto;
+		padding: 6px 12px;
+		border: 1px solid var(--color-ink-faint);
+		border-radius: 2px;
+		background: none;
+		color: var(--color-ink);
+		font: italic 14px/24px var(--font-serif);
+		letter-spacing: 0;
+		text-transform: none;
+		white-space: nowrap;
+
+		&:hover {
+			border-color: var(--color-ink);
+		}
+
+		&[aria-selected='true'] {
+			border-color: var(--color-ink);
+			background: var(--color-ink);
+			color: var(--color-sheet);
+			cursor: default;
+		}
+	}
+}
+
+.leaderboard .all-packs {
+	flex-shrink: 0;
+	color: var(--color-ink);
+	font: bold 11px/14px var(--font-mono);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	white-space: nowrap;
 }
 
 .board-body {
