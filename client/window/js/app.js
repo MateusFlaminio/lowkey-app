@@ -1,5 +1,5 @@
 const routes = {
-	'/': { view: 'contents', script: 'contents', needsLogin: true },
+	'/': { view: 'chapters', script: 'chapters', needsLogin: true },
 	'/exercise': { view: 'test', script: 'test', needsLogin: true },
 	'/packs': { view: 'packs', script: 'packs', needsLogin: true },
 	'/results/:id': { view: 'result', script: 'result', needsLogin: true },

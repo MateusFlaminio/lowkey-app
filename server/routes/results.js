@@ -194,11 +194,25 @@ async function listLevels(message, response) {
 
 	const bestByLevel = new Map(best.map(({ _id, ...stats }) => [_id, stats]))
 
-	return sendJSON(response, 200, levels.map(level => ({
+	return sendJSON(response, 200, levels.map((level, index) => ({
 		...level,
 		completed: bestByLevel.has(level.level),
+		unlocked: index === 0 || bestByLevel.has(levels[index - 1].level),
 		...bestByLevel.get(level.level)
 	})))
+}
+
+async function isLevelUnlocked(level, userId) {
+	const previous = await levelsCollection.findOne(
+		{ level: { $lt: level } },
+		{ sort: { level: -1 }, projection: { level: 1 } }
+	)
+
+	if (!previous) {
+		return true
+	}
+
+	return await resultsCollection.countDocuments({ userId, source: 'level', level: previous.level }, { limit: 1 }) > 0
 }
 
 async function getSummary(message, response) {
@@ -225,9 +239,10 @@ async function getSummary(message, response) {
 
 	const levelsCompleted = (await resultsCollection.distinct('level', { userId: user._id, source: 'level' })).length
 	const stars = await countStars(user._id)
+	const streakDays = await countStreakDays(user._id)
 
 	if (!totals) {
-		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted, ...stars })
+		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted, streakDays, ...stars })
 	}
 
 	const accuracy = totals.keystrokes > 0
@@ -241,8 +256,27 @@ async function getSummary(message, response) {
 		accuracy,
 		durationMs: totals.durationMs,
 		levelsCompleted,
+		streakDays,
 		...stars
 	})
+}
+
+async function countStreakDays(userId) {
+	const days = new Set(await resultsCollection.distinct('createdAt', { userId })
+		.then(dates => dates.map(date => date.toISOString().slice(0, 10))))
+
+	const day = new Date()
+	if (!days.has(day.toISOString().slice(0, 10))) {
+		day.setUTCDate(day.getUTCDate() - 1)
+	}
+
+	let streak = 0
+	while (days.has(day.toISOString().slice(0, 10))) {
+		streak++
+		day.setUTCDate(day.getUTCDate() - 1)
+	}
+
+	return streak
 }
 
 async function countStars(userId, before) {
@@ -269,6 +303,10 @@ async function findSource({ level, pack, mode = 'text' }, user) {
 
 		if (!levelDocument) {
 			return { status: 404, error: 'Level not found' }
+		}
+
+		if (!await isLevelUnlocked(level, user._id)) {
+			return { status: 403, error: 'Finish the previous level to unlock this one' }
 		}
 
 		return { fields: { source: 'level', level }, level: levelDocument }
@@ -339,4 +377,4 @@ function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
 	}
 }
 
-module.exports = { saveResult, getResult, listLevels, getSummary, countStars, findGhost }
+module.exports = { saveResult, getResult, listLevels, getSummary, countStars, findGhost, isLevelUnlocked }
