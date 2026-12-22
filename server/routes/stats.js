@@ -173,4 +173,4 @@ function pick(object, ...fields) {
 	return Object.fromEntries(fields.map(field => [field, object[field]]))
 }
 
-module.exports = { getStats }
+module.exports = { getStats, isTimeZone }

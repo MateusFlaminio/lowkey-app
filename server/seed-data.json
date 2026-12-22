@@ -10,6 +10,34 @@
 			"username": "ana"
 		}
 	],
+	"writers": [
+		{ "name": "Margarida T.", "username": "margarida_t", "wpm": 118 },
+		{ "name": "Keyslinger", "username": "keyslinger", "wpm": 114 },
+		{ "name": "Ana Rita", "username": "ana_rita", "wpm": 109 },
+		{ "name": "Tomás F.", "username": "tomas_f", "wpm": 104 },
+		{ "name": "Inkwell", "username": "inkwell_", "wpm": 101 },
+		{ "name": "Rui Costa", "username": "rui_costa", "wpm": 98 },
+		{ "name": "Quill & Co", "username": "quill_co", "wpm": 95 },
+		{ "name": "Beatriz M.", "username": "beatriz_m", "wpm": 93 },
+		{ "name": "Hunt n Peck", "username": "hunt_n_peck", "wpm": 90 },
+		{ "name": "João P.", "username": "joao_p", "wpm": 88 },
+		{ "name": "Mariana K.", "username": "mariana_k", "wpm": 86 },
+		{ "name": "The Compositor", "username": "the_compositor", "wpm": 84 },
+		{ "name": "Dvorak Dan", "username": "dvorak_dan", "wpm": 82 },
+		{ "name": "Inês Sousa", "username": "ines_sousa", "wpm": 79 },
+		{ "name": "Carriage Return", "username": "carriage_return", "wpm": 76 },
+		{ "name": "Pedro Alves", "username": "pedro_alves", "wpm": 73 },
+		{ "name": "Ribbon Red", "username": "ribbon_red", "wpm": 70 },
+		{ "name": "Sofia L.", "username": "sofia_l", "wpm": 67 },
+		{ "name": "Home Row Hero", "username": "home_row_hero", "wpm": 64 },
+		{ "name": "Miguel Santos", "username": "miguel_santos", "wpm": 61 },
+		{ "name": "Platen", "username": "platen", "wpm": 57 },
+		{ "name": "Clara V.", "username": "clara_v", "wpm": 54 },
+		{ "name": "Two Fingers", "username": "two_fingers", "wpm": 50 },
+		{ "name": "Diogo R.", "username": "diogo_r", "wpm": 46 },
+		{ "name": "Leonor B.", "username": "leonor_b", "wpm": 42 },
+		{ "name": "Slow & Steady", "username": "slow_and_steady", "wpm": 36 }
+	],
 	"packs": [
 		{
 			"owner": "demo",

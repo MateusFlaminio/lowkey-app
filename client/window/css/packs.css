@@ -78,6 +78,14 @@
 		color: var(--color-red);
 		text-decoration: underline;
 	}
+
+	/* a link styled like the text buttons beside it */
+	a.text-button {
+		margin-right: auto;
+		font: bold 0.8125rem var(--font-mono);
+		letter-spacing: 0.125rem;
+		text-transform: uppercase;
+	}
 }
 
 .pack-dialog {

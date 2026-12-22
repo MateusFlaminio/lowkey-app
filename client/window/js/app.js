@@ -4,6 +4,7 @@ const routes = {
 	'/packs': { view: 'packs', script: 'packs', needsLogin: true },
 	'/results/:id': { view: 'result', script: 'result', needsLogin: true },
 	'/stats': { view: 'stats', script: 'stats', needsLogin: true },
+	'/leaderboard': { view: 'leaderboard', script: 'leaderboard', needsLogin: true },
 	'/profile': { view: 'profile', script: 'profile', needsLogin: true },
 	'/login': { view: 'login', script: 'auth', guestOnly: true },
 	'/register': { view: 'register', script: 'auth', guestOnly: true }

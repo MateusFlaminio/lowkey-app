@@ -69,6 +69,8 @@ function createPackItem(page, pack) {
 	const visibility = pack.isPublic ? 'public' : 'private'
 	item.querySelector('.pack-info').textContent = `${language} · ${texts} · ${visibility}`
 
+	item.querySelector('.pack-leaderboard').href = `/leaderboard?${new URLSearchParams({ pack: pack._id })}`
+
 	const editButton = item.querySelector('.pack-edit')
 	if (pack.ownerId === page.userId) {
 		editButton.addEventListener('click', () => editPack(page, pack._id))

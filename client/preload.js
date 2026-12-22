@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('api', {
 	getSummary: () => callEndpoint('GET', '/api/results/summary'),
 	getResult: id => callEndpoint('GET', `/api/results/${encodeURIComponent(id)}`),
 	getStats: range => callEndpoint('GET', `/api/stats?${new URLSearchParams({ range, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
+	getLeaderboard: (range, page, pack) => callEndpoint('GET', `/api/leaderboard?${new URLSearchParams({ range, page, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(pack && { pack }) })}`),
+	listBoardPacks: () => callEndpoint('GET', '/api/leaderboard/packs'),
 	getKeyStats: limit => callEndpoint('GET', `/api/keystats?${new URLSearchParams({ limit })}`),
 	getDrill: language => callEndpoint('GET', `/api/drills?${new URLSearchParams({ language: language ?? '' })}`)
 })
