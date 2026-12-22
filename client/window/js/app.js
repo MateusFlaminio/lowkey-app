@@ -1,3 +1,5 @@
+import { updateMusic } from './music.js'
+
 const routes = {
 	'/': { view: 'chapters', script: 'chapters', needsLogin: true },
 	'/exercise': { view: 'test', script: 'test', needsLogin: true },
@@ -22,6 +24,7 @@ async function start() {
 	}
 
 	render()
+	updateMusic()
 }
 
 function handleClick(event) {

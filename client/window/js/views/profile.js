@@ -1,5 +1,6 @@
 import { openPackDialog } from '../pack-dialog.js'
-import { PREFERENCES, getPreferences, setPreference } from '../preferences.js'
+import { PREFERENCES, MUSIC_GENRES, getPreferences, setPreference, getMusicGenre, setMusicGenre } from '../preferences.js'
+import { updateMusic } from '../music.js'
 
 const profile = {
 	email: 'gui@student.uc.pt',
@@ -21,6 +22,7 @@ export async function setup(container, navigate) {
 	$('.logout').addEventListener('click', () => logout(navigate))
 
 	renderLayout($('.layout'))
+	renderGenre($('.genre'))
 	renderPreferences($('.toggles'))
 
 	const [me, summary, keyStats] = await Promise.all([api.getMe(), api.getSummary(), api.getKeyStats(MISSED_SHOWN)])
@@ -100,6 +102,18 @@ function renderLayout(button) {
 	})
 }
 
+function renderGenre(button) {
+	const capitalize = genre => genre[0].toUpperCase() + genre.slice(1)
+
+	button.textContent = capitalize(getMusicGenre())
+	button.addEventListener('click', () => {
+		const next = MUSIC_GENRES[(MUSIC_GENRES.indexOf(getMusicGenre()) + 1) % MUSIC_GENRES.length]
+		setMusicGenre(next)
+		button.textContent = capitalize(next)
+		updateMusic()
+	})
+}
+
 function renderPreferences(list) {
 	const saved = getPreferences()
 
@@ -112,6 +126,7 @@ function renderPreferences(list) {
 		checkbox.checked = saved[preference.id]
 		checkbox.addEventListener('change', () => {
 			setPreference(preference.id, checkbox.checked)
+			if (preference.id === 'music') updateMusic()
 		})
 
 		label.append(checkbox, preference.label)

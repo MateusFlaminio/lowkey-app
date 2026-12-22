@@ -25,7 +25,6 @@ main:has(.profile) {
 		list-style: none;
 	}
 
-	/* small spaced-out labels used all over the page */
 	.caps {
 		color: var(--color-ink-soft);
 		font: bold 0.6875rem/0.875rem var(--font-mono);
@@ -89,7 +88,6 @@ main:has(.profile) {
 		margin-bottom: 0.75rem;
 		border-bottom: 2px solid var(--color-red);
 
-		/* not in the design yet, kept small so the head still reads as one label */
 		.logout {
 			font-size: 0.6875rem;
 			line-height: 0.875rem;
@@ -228,7 +226,8 @@ main:has(.profile) {
 		height: 1px;
 	}
 
-	.layout {
+	.layout,
+	.genre {
 		background: none;
 		color: var(--color-ink);
 		font-size: 0.9375rem;
