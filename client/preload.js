@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
 	saveResult: result => callEndpoint('POST', '/api/results', result),
 	getSummary: () => callEndpoint('GET', '/api/results/summary'),
 	getResult: id => callEndpoint('GET', `/api/results/${encodeURIComponent(id)}`),
+	getKeyStats: limit => callEndpoint('GET', `/api/keystats?${new URLSearchParams({ limit })}`),
 	getDrill: language => callEndpoint('GET', `/api/drills?${new URLSearchParams({ language: language ?? '' })}`)
 })
 
