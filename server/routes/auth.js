@@ -28,7 +28,7 @@ async function register(message, response) {
 	}
 
 	const { passwordHash, salt } = hashPassword(password)
-	const user = { name: name.trim(), username, passwordHash, salt, friends: [] }
+	const user = { name: name.trim(), username, passwordHash, salt }
 
 	await usersCollection.insertOne(user)
 

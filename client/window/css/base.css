@@ -146,3 +146,13 @@ input[type='checkbox'] {
 		text-transform: uppercase;
 	}
 }
+
+@media (max-width: 62rem) {
+	main {
+		padding-inline: 1rem;
+	}
+
+	nav {
+		gap: 0.75rem;
+	}
+}

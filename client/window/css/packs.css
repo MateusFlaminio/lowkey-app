@@ -87,8 +87,14 @@
 		text-transform: uppercase;
 	}
 
-	.pack-leaderboard {
-		margin-right: auto;
+	.pack-links {
+		display: flex;
+		flex-basis: 100%;
+		gap: 0.75rem;
+	}
+
+	.pack-fork-button {
+		margin-left: auto;
 	}
 }
 

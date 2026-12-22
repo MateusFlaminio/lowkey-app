@@ -2,26 +2,15 @@ import { openPackDialog } from '../pack-dialog.js'
 import { PREFERENCES, MUSIC_GENRES, getPreferences, setPreference, getMusicGenre, setMusicGenre } from '../preferences.js'
 import { updateMusic } from '../music.js'
 
-const profile = {
-	email: 'gui@student.uc.pt',
-	streakDays: 5,
-	keyboardLayout: 'QWERTY'
-}
-
 const MISSED_SHOWN = 3
 const KEY_NAMES = { ' ': '␣' }
 const PACKS_PER_PAGE = 6
-const LAYOUTS = ['QWERTY', 'AZERTY', 'QWERTZ', 'Dvorak']
 
 export async function setup(container, navigate) {
 	const $ = selector => container.querySelector(selector)
 
-	$('.streak span').textContent = `${profile.streakDays}-day streak`
-	$('.email').textContent = profile.email
-
 	$('.logout').addEventListener('click', () => logout(navigate))
 
-	renderLayout($('.layout'))
 	renderGenre($('.genre'))
 	renderPreferences($('.toggles'))
 
@@ -82,7 +71,8 @@ function memberSince(id) {
 	return created.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 }
 
-function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs, stars, maxStars }) {
+function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs, streakDays, stars, maxStars }) {
+	$('.streak span').textContent = `${streakDays}-day streak`
 	$('.avg-wpm').textContent = tests > 0 ? avgWpm : '–'
 	$('.best-wpm').textContent = tests > 0 ? bestWpm : '–'
 	$('.accuracy').textContent = tests > 0 ? `${accuracy}%` : '–'
@@ -91,15 +81,6 @@ function renderSummary($, { tests, avgWpm, bestWpm, accuracy, durationMs, stars,
 	const minutes = String(totalMinutes % 60).padStart(2, '0')
 	$('.time-at-desk').textContent = `${Math.floor(totalMinutes / 60)}h ${minutes}`
 	$('.stars').textContent = `${stars} / ${maxStars} ★`
-}
-
-function renderLayout(button) {
-	button.textContent = profile.keyboardLayout
-	button.addEventListener('click', () => {
-		const next = (LAYOUTS.indexOf(profile.keyboardLayout) + 1) % LAYOUTS.length
-		profile.keyboardLayout = LAYOUTS[next]
-		button.textContent = profile.keyboardLayout
-	})
 }
 
 function renderGenre(button) {

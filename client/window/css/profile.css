@@ -148,37 +148,6 @@ main:has(.profile) {
 		}
 	}
 
-	.outline {
-		width: 100%;
-		height: 2.375rem;
-		margin-block: 0.875rem;
-		border: 1.5px solid var(--color-ink);
-		background: transparent;
-		color: var(--color-ink);
-
-		&:hover {
-			background: var(--color-ink);
-			color: var(--color-sheet);
-		}
-	}
-
-	.account {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		padding-top: 0.75rem;
-		border-top: 1px solid var(--color-rule);
-
-		.caps {
-			margin-bottom: 2px;
-		}
-	}
-
-	.email {
-		font-size: 0.9375rem;
-		line-height: 1.375rem;
-	}
-
 	.text-link {
 		background: none;
 		color: var(--color-ink-faint);
@@ -189,10 +158,6 @@ main:has(.profile) {
 
 		&:hover {
 			color: var(--color-ink);
-		}
-
-		&.delete-account:hover {
-			color: var(--color-red);
 		}
 	}
 }
@@ -226,7 +191,6 @@ main:has(.profile) {
 		height: 1px;
 	}
 
-	.layout,
 	.genre {
 		background: none;
 		color: var(--color-ink);
@@ -452,5 +416,30 @@ main:has(.profile) {
 				cursor: default;
 			}
 		}
+	}
+}
+
+@media (max-width: 62rem) {
+	.profile-column.left {
+		flex-basis: 17rem;
+	}
+
+	.my-packs .pack-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.your-stats .glance {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 52rem) {
+	.profile-body {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.profile-column.left {
+		flex-basis: auto;
 	}
 }

@@ -24,6 +24,8 @@ async function main() {
 		},
 		width: 1280,
 		height: 720,
+		minWidth: 800,
+		minHeight: 600,
 		titleBarStyle: 'hidden',
 		titleBarOverlay: { color: '#F3ECDD', symbolColor: '#1E1A15', height: 36 }
 	})

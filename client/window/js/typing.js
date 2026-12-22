@@ -29,7 +29,7 @@ export function recordKeystroke(run, char) {
 	run.typed += char
 }
 
-export function countCorrect(run) {
+function countCorrect(run) {
 	let correctChars = 0
 	for (let i = 0; i < run.typed.length; i++) {
 		if (run.typed[i] === run.text[i]) correctChars++

@@ -1,4 +1,4 @@
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
+import { NUMERALS } from '../format.js'
 
 const STOPS = [
 	[150, 566], [350, 552], [550, 572], [750, 556], [950, 570],

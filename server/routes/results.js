@@ -238,12 +238,11 @@ async function getSummary(message, response) {
 		}
 	]).toArray()
 
-	const levelsCompleted = (await resultsCollection.distinct('level', { userId: user._id, source: 'level' })).length
 	const stars = await countStars(user._id)
 	const streakDays = await countStreakDays(user._id)
 
 	if (!totals) {
-		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, levelsCompleted, streakDays, ...stars })
+		return sendJSON(response, 200, { tests: 0, avgWpm: 0, bestWpm: 0, accuracy: 0, durationMs: 0, streakDays, ...stars })
 	}
 
 	const accuracy = totals.keystrokes > 0
@@ -256,7 +255,6 @@ async function getSummary(message, response) {
 		bestWpm: totals.bestWpm,
 		accuracy,
 		durationMs: totals.durationMs,
-		levelsCompleted,
 		streakDays,
 		...stars
 	})

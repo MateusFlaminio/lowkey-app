@@ -21,7 +21,7 @@ async function seed() {
 		userIds[username] = await findOrInsert(
 			'users',
 			{ username },
-			{ name, ...hashPassword(demoPassword), friends: [] }
+			{ name, ...hashPassword(demoPassword) }
 		)
 	}
 
@@ -71,7 +71,7 @@ async function seedWriters(publicPacks) {
 	const runs = []
 
 	for (const { name, username, wpm } of writers) {
-		const userId = await findOrInsert('users', { username }, { name, ...hashPassword(demoPassword), friends: [] })
+		const userId = await findOrInsert('users', { username }, { name, ...hashPassword(demoPassword) })
 		const count = 3 + Math.floor(random() * 6)
 
 		for (let index = 0; index < count; index++) {
