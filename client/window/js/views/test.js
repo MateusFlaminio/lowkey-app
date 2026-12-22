@@ -1,6 +1,8 @@
 import { createKeyboard } from '../keyboard.js'
 import { formatTime } from '../format.js'
 import { showReport } from '../report.js'
+import { getPreferences } from '../preferences.js'
+import { playClack, playBell } from '../sounds.js'
 
 // /exercise?drill[&language=<en|pt>] drills the user's weakest keys,
 // /exercise?pack=<id>&mode=<text|words> uses a pack, /exercise?level=<n> a level (level 1 by default)
@@ -47,7 +49,8 @@ export function setup(container, navigate) {
 	const restartButton = container.querySelector('.restart')
 	const inputElement = container.querySelector('.typing-input')
 	const reportDialog = container.querySelector('.report')
-	const keyboard = createKeyboard(container.querySelector('.keyboard'))
+	const preferences = getPreferences()
+	const keyboard = createKeyboard(container.querySelector('.keyboard'), { hints: preferences.hints })
 
 	const source = getSource()
 	let state
@@ -156,9 +159,14 @@ export function setup(container, navigate) {
 		}
 		recordKeystroke(expected, char)
 		keyboard.press(char, char === expected)
+		if (preferences.clack) playClack()
 
+		const lineTop = textElement.children[state.typed.length]?.offsetTop
 		state.typed += char
 		updateText()
+
+		const nextLineTop = textElement.children[state.typed.length]?.offsetTop
+		if (preferences.bell && nextLineTop > lineTop) playBell()
 
 		if (state.typed.length === state.text.length) finish()
 	}

@@ -6,27 +6,37 @@ const rows = [
 	[['fn', 'fn'], ['ctrl', 'control', 64.5], ['opt', 'alt', 64.5], ['cmd', 'meta', 79], ['', ' ', 311], ['cmd', 'meta', 79], ['opt', 'alt', 64.5], ['ctrl', 'control', 93.5]]
 ]
 
-// _ under, like real keyboard
 const homeKeys = ['f', 'j']
 
-// characters typed with shift, mapped to the key that types them
 const shifted = {
 	'~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0',
 	'_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/'
 }
 
-// accented letters are typed with a dead key first (US international layout), then the letter
 const deadKeys = {
-	'\u0301': { key: "'", shift: false }, // acute: á é í ó ú
-	'\u0300': { key: '`', shift: false }, // grave: à
-	'\u0303': { key: '`', shift: true }, // tilde: ã õ
-	'\u0302': { key: '6', shift: true }, // circumflex: â ê ô
-	'\u0327': { key: "'", shift: false } // cedilla: ç
+	'\u0301': { key: "'", shift: false },
+	'\u0300': { key: '`', shift: false }, 
+	'\u0303': { key: '`', shift: true },
+	'\u0302': { key: '6', shift: true },
+	'\u0327': { key: "'", shift: false }
 }
+
+const fingerKeys = {
+	'L pinky': ['`', '1', 'q', 'a', 'z', 'tab', 'capslock'],
+	'L ring': ['2', 'w', 's', 'x'],
+	'L middle': ['3', 'e', 'd', 'c'],
+	'L index': ['4', '5', 'r', 't', 'f', 'g', 'v', 'b'],
+	'R index': ['6', '7', 'y', 'u', 'h', 'j', 'n', 'm'],
+	'R middle': ['8', 'i', 'k', ','],
+	'R ring': ['9', 'o', 'l', '.'],
+	'R pinky': ['0', '-', '=', 'p', '[', ']', '\\', ';', "'", '/', 'backspace', 'enter'],
+	'thumb': [' ']
+}
+
+const fingers = new Map(Object.entries(fingerKeys).flatMap(([finger, keys]) => keys.map(key => [key, finger])))
 
 const PRESS_DURATION = 150
 
-// the keys needed to type a character, in order, and whether shift is held
 function resolve(char) {
 	if (shifted[char]) return { keys: [shifted[char]], shift: true }
 
@@ -42,15 +52,16 @@ function resolve(char) {
 	return { keys, shift }
 }
 
-export function createKeyboard(element) {
+export function createKeyboard(element, { hints = false } = {}) {
 	const keys = new Map()
 	const pressTimers = new Map()
 
+	element.classList.toggle('hints', hints)
 	element.replaceChildren(...rows.map(row => {
 		const rowElement = document.createElement('div')
 		rowElement.className = 'keyboard-row'
 
-		for (const [label, key, width] of row) {
+		for (const [index, [label, key, width]] of row.entries()) {
 			const keyElement = document.createElement('div')
 			keyElement.className = 'key'
 			keyElement.textContent = label
@@ -58,6 +69,11 @@ export function createKeyboard(element) {
 			if (label.length > 1) keyElement.classList.add('small')
 			if (width) keyElement.style.width = `${width}px`
 			if (homeKeys.includes(key)) keyElement.classList.add('home')
+
+			const finger = key === 'shift'
+				? `${index === 0 ? 'L' : 'R'} pinky`
+				: fingers.get(key)
+			if (finger) keyElement.dataset.finger = finger
 
 			if (!keys.has(key)) keys.set(key, [])
 			keys.get(key).push(keyElement)
@@ -73,16 +89,25 @@ export function createKeyboard(element) {
 
 	function setNext(char) {
 		for (const keyElement of element.querySelectorAll('.key.next')) {
-			keyElement.classList.remove('next')
+			keyElement.classList.remove('next', 'hint')
 		}
 
 		if (char === undefined) return
 
 		const { keys, shift } = resolve(char)
-		if (shift) keys.push('shift')
 
 		for (const key of keys) {
-			for (const keyElement of getKeys(key)) keyElement.classList.add('next')
+			for (const keyElement of getKeys(key)) keyElement.classList.add('next', 'hint')
+		}
+
+		if (!shift) return
+
+		const hand = fingers.get(keys.at(-1))?.[0]
+		const shiftFinger = hand === 'L' ? 'R pinky' : 'L pinky'
+
+		for (const keyElement of getKeys('shift')) {
+			keyElement.classList.add('next')
+			keyElement.classList.toggle('hint', keyElement.dataset.finger === shiftFinger)
 		}
 	}
 

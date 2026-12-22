@@ -1,15 +1,11 @@
 import { openPackDialog } from '../pack-dialog.js'
+import { PREFERENCES, getPreferences, setPreference } from '../preferences.js'
 
 // name, handle, typing stats and packs come from the server, the rest is hardcoded until its endpoints exist
 const profile = {
 	email: 'gui@student.uc.pt',
 	streakDays: 5,
-	keyboardLayout: 'QWERTY',
-	preferences: [
-		{ id: 'clack', label: 'Typewriter clack sounds', on: true },
-		{ id: 'bell', label: 'Bell at the end of a line', on: true },
-		{ id: 'hints', label: 'Finger hints above the keys', on: true }
-	]
+	keyboardLayout: 'QWERTY'
 }
 
 const MISSED_SHOWN = 3
@@ -107,15 +103,17 @@ function renderLayout(button) {
 }
 
 function renderPreferences(list) {
-	list.replaceChildren(...profile.preferences.map(preference => {
+	const saved = getPreferences()
+
+	list.replaceChildren(...PREFERENCES.map(preference => {
 		const item = document.createElement('li')
 		const label = document.createElement('label')
 		const checkbox = document.createElement('input')
 
 		checkbox.type = 'checkbox'
-		checkbox.checked = preference.on
+		checkbox.checked = saved[preference.id]
 		checkbox.addEventListener('change', () => {
-			preference.on = checkbox.checked
+			setPreference(preference.id, checkbox.checked)
 		})
 
 		label.append(checkbox, preference.label)
