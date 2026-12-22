@@ -4,6 +4,8 @@ const routes = {
 	'/packs': { view: 'packs', script: 'packs', needsLogin: true },
 	'/results/:id': { view: 'result', script: 'result', needsLogin: true },
 	'/stats': { view: 'stats', script: 'stats', needsLogin: true },
+	'/race': { view: 'race', script: 'race', needsLogin: true },
+	'/race/:id': { view: 'race', script: 'race', needsLogin: true },
 	'/leaderboard': { view: 'leaderboard', script: 'leaderboard', needsLogin: true },
 	'/profile': { view: 'profile', script: 'profile', needsLogin: true },
 	'/login': { view: 'login', script: 'auth', guestOnly: true },
@@ -62,7 +64,7 @@ async function render() {
 }
 
 function findRoute(path) {
-	return routes[path.replace(/^\/results\/[^/]+$/, '/results/:id')]
+	return routes[path.replace(/^\/(results|race)\/[^/]+$/, '/$1/:id')]
 }
 
 function redirect() {

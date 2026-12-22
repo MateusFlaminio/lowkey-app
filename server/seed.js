@@ -26,7 +26,7 @@ async function seed() {
 	}
 
 	const packIds = {}
-	const publicPackIds = []
+	const publicPacks = []
 
 	for (const { owner, name, language, isPublic = true, forkOf, texts } of packs) {
 		const packId = await findOrInsert(
@@ -35,7 +35,7 @@ async function seed() {
 			{ language, isPublic, forkOf: packIds[forkOf] ?? null }
 		)
 		packIds[name] = packId
-		if (isPublic) publicPackIds.push(packId)
+		if (isPublic) publicPacks.push({ packId, texts })
 
 		for (const content of texts) {
 			const wordCount = content.split(/\s+/).length
@@ -59,13 +59,13 @@ async function seed() {
 		)
 	}
 
-	await seedWriters(publicPackIds)
+	await seedWriters(publicPacks)
 
 	console.log('Database seeded!')
 }
 
 // leaderboard writers: same names every time, runs regenerated relative to today
-async function seedWriters(packIds) {
+async function seedWriters(publicPacks) {
 	const random = seededRandom(2026)
 	const now = Date.now()
 	const runs = []
@@ -77,7 +77,9 @@ async function seedWriters(packIds) {
 		for (let index = 0; index < count; index++) {
 			// a third of the runs land in the last week, the rest over the past couple of months
 			const daysAgo = random() < 0.35 ? random() * 6 : random() * HISTORY_DAYS
-			runs.push(createRun(userId, packIds[Math.floor(random() * packIds.length)], wpm, new Date(now - daysAgo * DAY_MS), random))
+			const { packId, texts } = publicPacks[Math.floor(random() * publicPacks.length)]
+			const content = texts[Math.floor(random() * texts.length)]
+			runs.push(createRun({ userId, packId, content }, wpm, new Date(now - daysAgo * DAY_MS), random))
 		}
 	}
 
@@ -88,15 +90,15 @@ async function seedWriters(packIds) {
 	console.log(`Seeded ${writers.length} leaderboard writers with ${runs.length} runs`)
 }
 
-function createRun(userId, packId, baseWpm, createdAt, random) {
-	const durationMs = Math.round((30 + random() * 60) * 1000)
+function createRun({ userId, packId, content }, baseWpm, createdAt, random) {
 	const targetWpm = baseWpm * (0.82 + random() * 0.24)
 	// about one run in eight falls under 90% accuracy and should not count on the board
 	const accuracy = random() < 0.12 ? 0.8 + random() * 0.09 : 0.91 + random() * 0.085
 
-	const correctChars = Math.round(targetWpm * 5 * durationMs / 60000)
-	const mistakes = Math.round(correctChars * (1 - accuracy) / accuracy)
-	const keystrokes = correctChars + mistakes
+	const keystrokes = content.length
+	const mistakes = Math.round(keystrokes * (1 - accuracy))
+	const correctChars = keystrokes - mistakes
+	const durationMs = Math.round(correctChars / 5 / targetWpm * 60000)
 
 	return {
 		userId,
@@ -110,8 +112,26 @@ function createRun(userId, packId, baseWpm, createdAt, random) {
 		wpm: Math.round(correctChars / 5 / (durationMs / 60000)),
 		accuracy: Math.round((keystrokes - mistakes) / keystrokes * 100),
 		createdAt,
+		content,
+		replay: createReplay(content, mistakes, durationMs, random),
 		seeded: true
 	}
+}
+
+function createReplay(content, mistakes, durationMs, random) {
+	const wrong = new Set()
+
+	while (wrong.size < mistakes) {
+		wrong.add(Math.floor(random() * content.length))
+	}
+
+	let total = 0
+	const times = [...content].map((char, index) => total += index === 0 ? 0 : 0.5 + random())
+
+	return [...content].map((char, index) => ({
+		key: wrong.has(index) ? (char === 'e' ? 'r' : 'e') : char,
+		ms: Math.round(times[index] / total * durationMs)
+	}))
 }
 
 function seededRandom(seed) {

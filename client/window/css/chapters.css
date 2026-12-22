@@ -262,6 +262,20 @@ main:has(.chapters) {
 		white-space: nowrap;
 	}
 
+	.stop-race {
+		position: absolute;
+		left: calc(50% + 10px);
+		top: 58px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: 24px;
+		height: 24px;
+		border: 2px solid var(--color-ghost);
+		border-radius: 50%;
+		background: var(--color-sheet);
+	}
+
 	&.done {
 		.stop-key {
 			border: 3px solid var(--color-chrome);
@@ -335,11 +349,13 @@ main:has(.chapters) {
 		}
 	}
 
-	.stop-key:is(a[href]):hover {
+	.stop-key:is(a[href]):hover,
+	.stop-race:hover {
 		translate: 0 -1px;
 	}
 
-	.stop-key:focus-visible {
+	.stop-key:focus-visible,
+	.stop-race:focus-visible {
 		outline: 2px solid var(--color-red);
 		outline-offset: 3px;
 	}

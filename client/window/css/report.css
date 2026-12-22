@@ -15,10 +15,17 @@
 		list-style: none;
 	}
 
-	.report-result {
-		margin-top: 14px;
+	.report-result, .report-race {
 		color: var(--color-ink-soft);
 		font-size: 13px;
+	}
+
+	.report-result {
+		margin-top: 14px;
+	}
+
+	.report-race {
+		margin-top: 6px;
 	}
 }
 

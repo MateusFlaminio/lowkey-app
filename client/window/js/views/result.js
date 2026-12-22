@@ -37,6 +37,11 @@ function showResult(element, result) {
 		: { pack: result.packId, mode: result.mode }
 	$('.result-again').href = `/exercise?${new URLSearchParams(query)}`
 
+	if (result.raceable) {
+		$('.result-race').href = `/race/${result._id}`
+		$('.result-race').hidden = false
+	}
+
 	element.hidden = false
 }
 

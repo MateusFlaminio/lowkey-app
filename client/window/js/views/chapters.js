@@ -108,7 +108,7 @@ function showMap(container, levels) {
 	}
 }
 
-function createStop(template, { level, name, goals = [], bestStars = 0 }, index, state) {
+function createStop(template, { level, name, goals = [], bestStars = 0, raceable }, index, state) {
 	const item = template.content.firstElementChild.cloneNode(true)
 	const [x, y] = STOPS[index]
 	const numeral = NUMERALS[index]
@@ -150,6 +150,14 @@ function createStop(template, { level, name, goals = [], bestStars = 0 }, index,
 		ring.height = 90
 		ring.alt = ''
 		key.before(ring)
+	}
+
+	const race = item.querySelector('.stop-race')
+	if (raceable) {
+		race.href = `/race?${new URLSearchParams({ level })}`
+	}
+	else {
+		race.remove()
 	}
 
 	key.ariaLabel = `Level ${numeral}, ${name ?? level}, ${state === 'done' ? 'completed' : state === 'current' ? 'up next' : 'locked'}`

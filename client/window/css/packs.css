@@ -62,8 +62,9 @@
 .pack-actions {
 	display: flex;
 	justify-content: flex-end;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 1rem;
+	gap: 0.75rem;
 	margin-top: auto;
 	padding-top: 0.5rem;
 
@@ -81,10 +82,13 @@
 
 	/* a link styled like the text buttons beside it */
 	a.text-button {
-		margin-right: auto;
 		font: bold 0.8125rem var(--font-mono);
 		letter-spacing: 0.125rem;
 		text-transform: uppercase;
+	}
+
+	.pack-leaderboard {
+		margin-right: auto;
 	}
 }
 

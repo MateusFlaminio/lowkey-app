@@ -9,6 +9,7 @@ const MAX_DURATION_MS = 60 * 60 * 1000
 
 const resultsCollection = db.collection('results')
 const levelsCollection = db.collection('levels')
+const racesCollection = db.collection('races')
 
 async function saveResult(message, response) {
 	const user = await getSessionUser(message)
@@ -18,7 +19,7 @@ async function saveResult(message, response) {
 	}
 
 	const body = await readJSON(message)
-	const error = validateCounts(body) ?? validateKeyStats(body.keyStats, body)
+	const error = validateCounts(body) ?? validateKeyStats(body.keyStats, body) ?? validateReplay(body)
 
 	if (error) {
 		return sendJSON(response, 400, { error })
@@ -37,6 +38,13 @@ async function saveResult(message, response) {
 		return sendJSON(response, 400, { error: `This level ends after ${timeLimit} seconds` })
 	}
 
+	const recording = toRecording(body, source.level)
+	const ghost = body.ghostId === undefined ? null : await findGhost(body.ghostId, user)
+
+	if (body.ghostId !== undefined && (!ghost || ghost.content !== recording.content)) {
+		return sendJSON(response, 400, { error: 'That run cannot be raced with this text' })
+	}
+
 	const result = {
 		userId: user._id,
 		...source.fields,
@@ -49,8 +57,11 @@ async function saveResult(message, response) {
 	}
 
 	if (!source.level) {
-		await insertResult(result, body.keyStats)
+		await insertResult(result, body.keyStats, recording)
 		await recordKeyStats(user._id, body.keyStats)
+
+		if (ghost) result.race = await saveRace(user._id, ghost, result)
+
 		return sendJSON(response, 201, result)
 	}
 
@@ -69,8 +80,10 @@ async function saveResult(message, response) {
 		{ sort: { level: 1 }, projection: { level: 1 } }
 	)
 
-	await insertResult(result, body.keyStats)
+	await insertResult(result, body.keyStats, recording)
 	await recordKeyStats(user._id, body.keyStats)
+
+	if (ghost) result.race = await saveRace(user._id, ghost, result)
 
 	return sendJSON(response, 201, {
 		...result,
@@ -82,8 +95,8 @@ async function saveResult(message, response) {
 	})
 }
 
-async function insertResult(result, keyStats) {
-	const document = { ...result }
+async function insertResult(result, keyStats, recording) {
+	const document = { ...result, ...recording }
 
 	if (keyStats) {
 		document.keyStats = {
@@ -94,6 +107,21 @@ async function insertResult(result, keyStats) {
 
 	await resultsCollection.insertOne(document)
 	result._id = document._id
+	result.raceable = recording.replay !== undefined
+}
+
+async function saveRace(userId, ghost, result) {
+	const won = result.correctChars / result.durationMs > ghost.correctChars / ghost.durationMs
+
+	await racesCollection.insertOne({
+		userId,
+		ghostResultId: ghost._id,
+		resultId: result._id,
+		won,
+		createdAt: result.createdAt
+	})
+
+	return { won, ghostWpm: ghost.wpm }
 }
 
 async function getResult(message, response, url, params) {
@@ -111,15 +139,31 @@ async function getResult(message, response, url, params) {
 		return sendJSON(response, 404, { error: 'Result not found' })
 	}
 
-	return sendJSON(response, 200, { ...result, name: await findSourceName(result, user) })
+	const { content, replay, ...stats } = result
+	const document = await findSourceDocument(result, user)
+
+	return sendJSON(response, 200, { ...stats, name: document?.name ?? null, raceable: replay !== undefined })
 }
 
-async function findSourceName({ source, level, packId }, user) {
-	const document = source === 'level'
-		? await levelsCollection.findOne({ level })
-		: await findVisiblePack(String(packId), user)
+function findSourceDocument({ source, level, packId }, user) {
+	return source === 'level'
+		? levelsCollection.findOne({ level })
+		: findVisiblePack(String(packId), user)
+}
 
-	return document?.name ?? null
+async function findGhost(id, user) {
+	const ghost = ObjectId.isValid(id)
+		? await resultsCollection.findOne({ _id: new ObjectId(id), replay: { $exists: true } }, { projection: { keyStats: 0 } })
+		: null
+
+	if (!ghost) return null
+
+	const document = await findSourceDocument(ghost, user)
+
+	// private packs stay private, and a level whose text has changed can no longer be raced
+	if (!document || (ghost.source === 'level' && document.content !== ghost.content)) return null
+
+	return { ...ghost, name: document.name ?? null }
 }
 
 async function listLevels(message, response) {
@@ -142,7 +186,8 @@ async function listLevels(message, response) {
 				bestWpm: { $max: '$wpm' },
 				bestAccuracy: { $max: '$accuracy' },
 				bestStars: { $max: '$stars' },
-				attempts: { $sum: 1 }
+				attempts: { $sum: 1 },
+				raceable: { $max: { $isArray: '$replay' } }
 			}
 		}
 	]).toArray()
@@ -300,6 +345,31 @@ function validateCounts({ durationMs, keystrokes, mistakes, correctChars }) {
 	}
 }
 
+function validateReplay({ replay, keystrokes, durationMs }) {
+	if (replay === undefined) return
+
+	if (!Array.isArray(replay) || replay.length !== keystrokes) {
+		return 'replay needs one entry per keystroke'
+	}
+
+	const valid = replay.every((entry, index) =>
+		typeof entry?.key === 'string' && entry.key.length === 1
+		&& Number.isInteger(entry.ms) && entry.ms >= (replay[index - 1]?.ms ?? 0) && entry.ms <= durationMs)
+
+	if (!valid) {
+		return 'Each replay entry needs the character typed and its time, in order'
+	}
+}
+
+function toRecording({ replay, text }, level) {
+	const content = level ? level.content : text
+
+	// timed levels are cut off, so there is no finished run to race
+	if (level?.timeLimit || !replay || typeof content !== 'string' || content.length !== replay.length) return {}
+
+	return { content, replay: replay.map(({ key, ms }) => ({ key, ms })) }
+}
+
 function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
 	return {
 		wpm: Math.round(correctChars / 5 / (durationMs / 60000)),
@@ -307,4 +377,4 @@ function computeStats({ durationMs, keystrokes, mistakes, correctChars }) {
 	}
 }
 
-module.exports = { saveResult, getResult, listLevels, getSummary, countStars, isLevelUnlocked }
+module.exports = { saveResult, getResult, listLevels, getSummary, countStars, findGhost, isLevelUnlocked }

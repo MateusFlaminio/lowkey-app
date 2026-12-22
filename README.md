@@ -68,6 +68,7 @@ Mateus Flamínio:
 - App shell and client router
 - Login and profile views, protected routes
 - Adaptive drills endpoint
+- Ghost races: recorded runs, race screen and results
 <!-- TODO: add entry for each task done -->
 
 

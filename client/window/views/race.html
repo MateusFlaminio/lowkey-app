@@ -1,0 +1,87 @@
+<header class="race-header">
+	<a class="race-back" href="/">← Chapters</a>
+
+	<div class="race-title">
+		<h1>Ghost race</h1>
+		<label class="ghost-picker" hidden>
+			<span>vs.</span>
+			<select></select>
+		</label>
+	</div>
+
+	<div class="race-controls">
+		<dl class="race-counters">
+			<div>
+				<dt>wpm</dt>
+				<dd class="race-wpm">0</dd>
+			</div>
+			<div class="ghost-counter">
+				<dt>ghost</dt>
+				<dd class="ghost-wpm">0</dd>
+			</div>
+			<div>
+				<dt>gap</dt>
+				<dd class="race-gap">0.0s</dd>
+			</div>
+		</dl>
+		<button type="button" class="race-pause" aria-label="Pause" disabled>II</button>
+	</div>
+</header>
+
+<input class="typing-input" aria-label="Type the text here" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+<div class="race-scale" aria-hidden="true">
+	<span class="scale-line"></span>
+	<span class="scale-end start">start</span>
+	<span class="scale-end end">end</span>
+	<span class="scale-progress"></span>
+	<span class="scale-lead"></span>
+
+	<div class="marker ghost-marker">
+		<span class="marker-label"></span>
+		<img src="/assets/race/ghost-marker.svg" width="16.3048" height="11.6463" alt="">
+	</div>
+	<div class="marker you-marker">
+		<img src="/assets/race/you-marker.svg" width="15.9207" height="11.3719" alt="">
+		<span class="marker-label"></span>
+	</div>
+
+	<p class="lead-note"></p>
+</div>
+
+<div class="typewriter">
+	<div class="sheet">
+		<div class="sheet-notes">
+			<p class="sheet-legend">dotted = where your ghost is</p>
+			<p class="race-typos"></p>
+		</div>
+		<p class="typing-text race-text" aria-label="Text to type"></p>
+		<div class="sheet-footer">
+			<p class="typing-hint" aria-live="polite">Loading the ghost...</p>
+			<p class="race-actions" hidden>
+				<button type="button" class="race-again">Race again</button>
+				<a class="race-result">View result</a>
+			</p>
+		</div>
+	</div>
+
+	<div class="paper-bail" aria-hidden="true">
+		<span class="bail-roller"></span>
+		<span class="bail-roller"></span>
+	</div>
+
+	<div class="platen" aria-hidden="true">
+		<img class="platen-knob" src="/assets/typewriter/platen-knob.svg" width="52" height="52" alt="">
+		<div class="platen-roller"></div>
+		<img class="platen-knob" src="/assets/typewriter/platen-knob.svg" width="52" height="52" alt="">
+	</div>
+
+	<div class="machine-body" aria-hidden="true">
+		<div class="brass-trim"></div>
+		<p class="race-tag" hidden>
+			<img src="/assets/race/hint-dot.svg" width="7" height="7" alt="">
+			<span></span>
+		</p>
+		<div class="keyboard"></div>
+	</div>
+</div>
