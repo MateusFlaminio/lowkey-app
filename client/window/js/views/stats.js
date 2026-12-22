@@ -1,91 +1,56 @@
-import { createKeyboard } from '../keyboard.js'
+import { createKeyboard, physicalKey } from '../keyboard.js'
 
-const CHART_MAX = 60
+const CHART_STEP = 20
+const CHART_MIN_MAX = 60
 const HEAT_MIN = 10
 const HEAT_MAX = 93
 const HOT_THRESHOLD = 50
+const ERRORS_SHOWN = 5
+const NOTE_KEYS = 4
+const KEY_NAMES = { ' ': '␣' }
 
-const stats = {
-	week: {
-		summary: 'Seven days at the desk - 12 sittings, 5,210 keystrokes.',
-		kpis: [
-			{ label: 'Average speed', value: '47', unit: 'wpm', note: '+3 on last week', up: true },
-			{ label: 'Accuracy', value: '96.1', unit: '%', note: '+0.8 points', up: true },
-			{ label: 'Time at the desk', value: '52', unit: 'min', note: '4.3 min a sitting' },
-			{ label: 'Stars stamped', value: '5', unit: 'of 45', note: '+3 this week', up: true }
-		],
-		speed: {
-			best: 52,
-			bars: [44, 46, 45, 49, 47, 50, 48],
-			labels: ['16 Dec', '19 Dec', 'today']
-		},
-		errors: {
-			';': 13.6, "'": 12.1, p: 8.4, '[': 7.9, b: 6.2, q: 5.8, z: 4.9, y: 4.4, r: 4.1, '-': 3.9,
-			'/': 3.7, ']': 3.5, '0': 3.2, o: 3.0, '=': 2.9, x: 2.8, e: 2.7, l: 2.6, '1': 2.4, '9': 2.3,
-			'\\': 2.2, '6': 2.1, i: 2.0, ',': 2.0, '5': 1.8, w: 1.8, v: 1.7, '2': 1.6, '7': 1.5, '.': 1.5,
-			m: 1.4, '`': 1.4, '3': 1.3, '4': 1.3, '8': 1.3, t: 1.2, g: 1.2, c: 1.2, u: 1.1, d: 1.1,
-			n: 1.0, h: 1.0, s: 0.9, k: 0.9, a: 0.8, f: 0.7, j: 0.7
-		},
-		slips: [
-			{ meant: ';', struck: 'l', count: 9 },
-			{ meant: 'e', struck: 'r', count: 7 },
-			{ meant: "'", struck: ';', count: 6 },
-			{ meant: 'p', struck: 'o', count: 4 }
-		],
-		note: "46% of typos land on ; ' p [."
-	},
-	all: {
-		summary: 'All time at the desk - 186 sittings, 82,415 keystrokes.',
-		kpis: [
-			{ label: 'Average speed', value: '42', unit: 'wpm', note: 'up from 28 at the start', up: true },
-			{ label: 'Accuracy', value: '94.3', unit: '%', note: '+6.1 since the first sitting', up: true },
-			{ label: 'Time at the desk', value: '14h 08', unit: 'min', note: '4.6 min a sitting' },
-			{ label: 'Stars stamped', value: '31', unit: 'of 45', note: 'since 1 Sep' }
-		],
-		speed: {
-			best: 58,
-			bars: [28, 30, 31, 33, 32, 35, 37, 36, 39, 41, 40, 43, 44, 46, 45, 48],
-			labels: ['1 Sep', '27 Oct', 'today']
-		},
-		errors: {
-			';': 14.2, "'": 11.8, p: 9.1, b: 7.4, q: 6.9, '[': 6.3, z: 4.7, y: 4.9, '-': 4.5, ']': 4.5,
-			'/': 4.5, '0': 4.2, r: 4.2, '=': 4.0, o: 3.8, x: 3.8, e: 3.5, l: 3.5, '1': 3.3, '9': 3.3,
-			'\\': 3.3, '6': 3.1, i: 3.1, ',': 3.1, '5': 2.6, w: 2.6, v: 2.6, '2': 2.4, '7': 2.4, '.': 2.4,
-			m: 2.4, '`': 2.2, '3': 2.2, '4': 2.2, '8': 2.2, t: 2.2, g: 2.2, c: 2.2, u: 2.1, d: 2.0,
-			n: 2.0, h: 1.9, s: 1.7, k: 1.7, a: 1.6, f: 1.5, j: 1.5
-		},
-		slips: [
-			{ meant: 'e', struck: 'r', count: 26 },
-			{ meant: ';', struck: 'l', count: 19 },
-			{ meant: "'", struck: ';', count: 14 },
-			{ meant: 'i', struck: 'o', count: 11 }
-		],
-		note: "41% of typos land on ; ' p [."
-	}
+const RANGE_TEXT = {
+	week: { period: 'Seven days', empty: 'No sittings in the last seven days.', previous: 'on last week' },
+	all: { period: 'All time', empty: 'No sittings yet - finish a test to fill the ledger.', previous: 'since the first sittings' }
 }
 
-export function setup(container) {
+export function setup(container, navigate) {
 	const $ = selector => container.querySelector(selector)
 	const keyboardElement = $('.heat-keyboard')
+	const tabs = container.querySelectorAll('.range button')
+	const cache = new Map()
+	let current
+
 	createKeyboard(keyboardElement)
 
-	const tabs = container.querySelectorAll('.range button')
-
-	function show(range) {
-		const data = stats[range]
+	async function show(range) {
+		current = range
 
 		for (const tab of tabs) {
 			tab.ariaSelected = String(tab.dataset.range === range)
 		}
 
-		$('.stats-summary').textContent = data.summary
-		$('.kpis').replaceChildren(...data.kpis.map(createKpi))
-		$('.best-speed').textContent = `best: ${data.speed.best} wpm`
-		renderSpeed($('.speed-bars'), $('.speed-labels'), data.speed)
-		renderErrors($('.error-list'), data.errors)
-		renderHeatmap(keyboardElement, data.errors)
-		$('.slip-list').replaceChildren(...data.slips.map(createSlip))
-		$('.sticky-text').textContent = data.note
+		if (!cache.has(range)) {
+			$('.stats-summary').textContent = 'Opening the ledger...'
+
+			const { status, data } = await api.getStats(range)
+
+			if (!keyboardElement.isConnected || current !== range) return
+
+			if (status === 401) {
+				localStorage.removeItem('token')
+				return navigate('/login')
+			}
+
+			if (status !== 200) {
+				$('.stats-summary').textContent = data.error
+				return
+			}
+
+			cache.set(range, data)
+		}
+
+		render($, keyboardElement, cache.get(range))
 	}
 
 	for (const tab of tabs) {
@@ -93,6 +58,63 @@ export function setup(container) {
 	}
 
 	show('week')
+}
+
+function render($, keyboardElement, stats) {
+	const text = RANGE_TEXT[stats.range]
+	const rates = rateKeys(stats.keys, stats.minAttempts)
+
+	$('.stats-summary').textContent = stats.sittings > 0
+		? `${text.period} at the desk - ${plural(stats.sittings, 'sitting')}, ${plural(stats.keystrokes, 'keystroke')}.`
+		: text.empty
+
+	$('.kpis').replaceChildren(...describeKpis(stats, text).map(createKpi))
+	$('.best-speed').textContent = `best: ${stats.bestWpm} wpm`
+	renderSpeed($, stats)
+	renderErrors($('.error-list'), rates)
+	renderHeatmap(keyboardElement, rates)
+	renderSlips($('.slip-list'), stats.slips)
+	$('.sticky-text').textContent = describeTypos(stats.keys)
+}
+
+function describeKpis(stats, text) {
+	const { sittings, avgWpm, accuracy, durationMs, comparison, stars, maxStars, starsGained, firstSitting } = stats
+	const time = splitDuration(durationMs)
+
+	const speedDelta = comparison && avgWpm - comparison.avgWpm
+	const accuracyDelta = comparison && Math.round((accuracy - comparison.accuracy) * 10) / 10
+
+	return [
+		{
+			label: 'Average speed',
+			value: avgWpm,
+			unit: 'wpm',
+			note: sittings === 0 ? 'nothing struck yet' : comparison ? `${signed(speedDelta)} ${text.previous}` : 'nothing earlier to compare',
+			up: speedDelta > 0
+		},
+		{
+			label: 'Accuracy',
+			value: accuracy.toFixed(1),
+			unit: '%',
+			note: sittings === 0 ? 'nothing struck yet' : comparison ? `${signed(accuracyDelta)} points` : 'nothing earlier to compare',
+			up: accuracyDelta > 0
+		},
+		{
+			label: 'Time at the desk',
+			value: time.value,
+			unit: time.unit,
+			note: sittings > 0 ? `${(durationMs / sittings / 60000).toFixed(1)} min a sitting` : 'no sittings yet'
+		},
+		{
+			label: 'Stars stamped',
+			value: stars,
+			unit: `of ${maxStars}`,
+			note: starsGained !== null
+				? starsGained > 0 ? `+${starsGained} this week` : 'none new this week'
+				: firstSitting ? `since ${formatDay(firstSitting)}` : 'none yet',
+			up: starsGained > 0
+		}
+	]
 }
 
 function createKpi({ label, value, unit, note, up }) {
@@ -113,13 +135,20 @@ function createKpi({ label, value, unit, note, up }) {
 	return item
 }
 
-function renderSpeed(barsElement, labelsElement, { bars, labels }) {
-	barsElement.replaceChildren(...bars.map((wpm, index) => {
-		const bar = document.createElement('li')
-		bar.style.height = `${Math.min(wpm / CHART_MAX, 1) * 100}%`
-		bar.title = `${wpm} wpm`
+function renderSpeed($, { bars, bestWpm }) {
+	const top = Math.max(CHART_MIN_MAX, Math.ceil(bestWpm / CHART_STEP) * CHART_STEP)
+	const gridLabels = [...$('.speed-grid').querySelectorAll('.caps')]
 
-		if (index === bars.length - 1) {
+	gridLabels.forEach((label, index) => {
+		label.textContent = Math.round(top * (gridLabels.length - 1 - index) / (gridLabels.length - 1))
+	})
+
+	$('.speed-bars').replaceChildren(...bars.map(({ date, wpm }, index) => {
+		const bar = document.createElement('li')
+		bar.style.height = `${(wpm ?? 0) / top * 100}%`
+		bar.title = wpm === null ? `${formatDay(date)}: no sittings` : `${formatDay(date)}: ${wpm} wpm`
+
+		if (index === bars.length - 1 && wpm !== null) {
 			bar.className = 'latest'
 			bar.dataset.value = wpm
 		}
@@ -127,20 +156,51 @@ function renderSpeed(barsElement, labelsElement, { bars, labels }) {
 		return bar
 	}))
 
-	labelsElement.replaceChildren(...labels.map(text => {
+	const labels = bars.length > 0
+		? [formatDay(bars[0].date), formatDay(bars[Math.floor((bars.length - 1) / 2)].date), 'today']
+		: []
+
+	$('.speed-labels').replaceChildren(...labels.map(text => {
 		const label = document.createElement('span')
 		label.textContent = text
 		return label
 	}))
 }
 
-function renderErrors(list, errors) {
-	const top = Object.entries(errors)
-		.sort(([, a], [, b]) => b - a)
-		.slice(0, 5)
-	const highest = top[0]?.[1] ?? 1
+function rateKeys(keys, minAttempts) {
+	const totals = new Map()
 
-	list.replaceChildren(...top.map(([key, rate]) => {
+	for (const { key, hits, misses } of keys) {
+		const physical = physicalKey(key)
+		const total = totals.get(physical) ?? { hits: 0, misses: 0 }
+		total.hits += hits
+		total.misses += misses
+		totals.set(physical, total)
+	}
+
+	const rates = new Map()
+
+	for (const [key, { hits, misses }] of totals) {
+		if (hits + misses >= minAttempts) rates.set(key, { rate: misses / (hits + misses), misses })
+	}
+
+	return rates
+}
+
+function renderErrors(list, rates) {
+	const top = [...rates]
+		.filter(([, { misses }]) => misses > 0)
+		.sort(([, a], [, b]) => b.rate - a.rate || b.misses - a.misses)
+		.slice(0, ERRORS_SHOWN)
+
+	if (top.length === 0) {
+		list.replaceChildren(emptyItem('Not enough strikes yet'))
+		return
+	}
+
+	const highest = top[0][1].rate
+
+	list.replaceChildren(...top.map(([key, { rate }]) => {
 		const ratio = rate / highest
 		const item = document.createElement('li')
 		item.innerHTML = `
@@ -151,8 +211,8 @@ function renderErrors(list, errors) {
 			</span>
 			<span class="rate"></span>
 		`
-		item.querySelector('.key').textContent = key.toUpperCase()
-		item.querySelector('.rate').textContent = `${rate.toFixed(1)}%`
+		item.querySelector('.key').textContent = keyName(key)
+		item.querySelector('.rate').textContent = `${(rate * 100).toFixed(1)}%`
 
 		const fill = item.querySelector('.fill')
 		fill.style.width = `${ratio * 78.5}%`
@@ -162,35 +222,97 @@ function renderErrors(list, errors) {
 	}))
 }
 
-function renderHeatmap(keyboardElement, errors) {
+function renderHeatmap(keyboardElement, rates) {
 	const keys = [...keyboardElement.querySelectorAll('.key:not(.small)')]
 		.filter(keyElement => keyElement.textContent)
 
-	const rates = keys.map(keyElement => errors[keyElement.textContent.toLowerCase()] ?? 0)
-	const lowest = Math.min(...rates)
-	const range = Math.max(...rates) - lowest || 1
+	const values = keys.map(keyElement => rates.get(keyElement.textContent.toLowerCase())?.rate ?? 0)
+	const lowest = Math.min(...values)
+	const range = Math.max(...values) - lowest || 1
 
 	keys.forEach((keyElement, index) => {
-		const share = (rates[index] - lowest) / range
-		const heat = HEAT_MIN + (HEAT_MAX - HEAT_MIN) * share
+		const known = rates.has(keyElement.textContent.toLowerCase())
+		const heat = HEAT_MIN + (HEAT_MAX - HEAT_MIN) * (values[index] - lowest) / range
 
 		keyElement.style.setProperty('--heat', `${heat}%`)
 		keyElement.classList.add('heat')
 		keyElement.classList.toggle('hot', heat > HOT_THRESHOLD)
-		keyElement.title = `${rates[index].toFixed(1)}% in error`
+		keyElement.title = known ? `${(values[index] * 100).toFixed(1)}% in error` : 'Not enough strikes yet'
 	})
 }
 
-function createSlip({ meant, struck, count }) {
-	const item = document.createElement('li')
-	item.innerHTML = `
-		<span>meant <span class="meant"></span>, struck <strong></strong></span>
-		<img class="leader" src="/assets/stats/leader-line.svg" width="80" height="1" alt="">
-		<span class="count"></span>
-	`
-	item.querySelector('.meant').textContent = meant
-	item.querySelector('strong').textContent = struck
-	item.querySelector('.count').textContent = `${count}×`
+function renderSlips(list, slips) {
+	if (slips.length === 0) {
+		list.replaceChildren(emptyItem('No slips yet'))
+		return
+	}
 
+	list.replaceChildren(...slips.map(({ key, struck, count }) => {
+		const item = document.createElement('li')
+		item.innerHTML = `
+			<span>meant <span class="meant"></span>, struck <strong></strong></span>
+			<img class="leader" src="/assets/stats/leader-line.svg" width="80" height="1" alt="">
+			<span class="count"></span>
+		`
+		item.querySelector('.meant').textContent = KEY_NAMES[key] ?? key
+		item.querySelector('strong').textContent = KEY_NAMES[struck] ?? struck
+		item.querySelector('.count').textContent = `${count}×`
+
+		return item
+	}))
+}
+
+function describeTypos(keys) {
+	const misses = new Map()
+
+	for (const { key, misses: count } of keys) {
+		const physical = physicalKey(key)
+		misses.set(physical, (misses.get(physical) ?? 0) + count)
+	}
+
+	const total = [...misses.values()].reduce((sum, count) => sum + count, 0)
+
+	if (total === 0) return 'No typos yet - keep the ribbon clean.'
+
+	const worst = [...misses]
+		.filter(([, count]) => count > 0)
+		.sort(([, a], [, b]) => b - a)
+		.slice(0, NOTE_KEYS)
+
+	const share = Math.round(worst.reduce((sum, [, count]) => sum + count, 0) / total * 100)
+
+	return `${share}% of typos land on ${worst.map(([key]) => keyName(key)).join(' ')}.`
+}
+
+function emptyItem(text) {
+	const item = document.createElement('li')
+	item.className = 'caps'
+	item.textContent = text
 	return item
+}
+
+function keyName(key) {
+	return KEY_NAMES[key] ?? key.toUpperCase()
+}
+
+function splitDuration(ms) {
+	const minutes = Math.round(ms / 60000)
+
+	if (minutes < 60) return { value: minutes, unit: 'min' }
+
+	return { value: `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}`, unit: 'min' }
+}
+
+function formatDay(date) {
+	const [year, month, day] = date.slice(0, 10).split('-').map(Number)
+
+	return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+function signed(number) {
+	return number > 0 ? `+${number}` : String(number)
+}
+
+function plural(count, word) {
+	return `${count.toLocaleString('en-GB')} ${word}${count === 1 ? '' : 's'}`
 }
